@@ -1,0 +1,22 @@
+Bevatel,بفيتال
+Bevatel Account,حساب بفيتال
+Company Connections,ربط الشركات
+Bevatel Credentials,بيانات اعتماد بفيتال
+Bevatel Workspace ID,معرّف مساحة عمل بفيتال
+Bevatel API Token,رمز الوصول إلى بفيتال
+Enter the workspace UUID assigned to this company in Bevatel.,أدخل معرّف مساحة العمل المخصصة لهذه الشركة في بفيتال بصيغة UUID.
+Paste the API token from the Bevatel client console without the Bearer prefix.,الصق رمز الوصول من لوحة حساب بفيتال دون كلمة Bearer.
+Enter a valid Bevatel Workspace ID (UUID).,أدخل معرّف مساحة عمل بفيتال بصيغة UUID صحيحة.
+Enter the Bevatel API token for this company.,أدخل رمز الوصول إلى بفيتال الخاص بهذه الشركة.
+Enter the token without spaces or the Bearer prefix.,أدخل الرمز دون مسافات أو كلمة Bearer.
+Enable this connection before testing it.,فعّل الربط قبل اختباره.
+Could not reach the Bevatel API. Try again.,تعذّر الاتصال بمنصة بفيتال. حاول مرة أخرى.
+Bevatel rejected the API token.,رفضت بفيتال رمز الوصول.
+Check access to this workspace and the businesschat.reports.conversations scope.,تحقّق من صلاحية الوصول إلى مساحة العمل وصلاحية businesschat.reports.conversations.
+Bevatel rate limit reached. Try again later.,تم بلوغ حد طلبات بفيتال. حاول لاحقًا.
+Bevatel returned HTTP {0}.,ردّت بفيتال برمز HTTP {0}.
+Bevatel returned an unexpected response.,وصل رد غير متوقع من بفيتال.
+Connection verified. Conversation reports are accessible for this workspace.,تم التحقق من الربط وإمكانية قراءة تقارير المحادثات لهذه المساحة.
+Test Connection,اختبار الاتصال
+Save your changes before testing the connection.,احفظ التغييرات قبل اختبار الاتصال.
+Testing the Bevatel connection…,جارٍ اختبار الاتصال ببفيتال…

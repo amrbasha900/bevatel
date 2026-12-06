@@ -1,0 +1,84 @@
+from unittest.mock import patch
+from uuid import uuid4
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+
+from bevatel.bevatel.doctype.bevatel_account.bevatel_account import test_connection as check_connection
+
+POST = "bevatel.bevatel.doctype.bevatel_account.bevatel_account.requests.post"
+
+
+def make_account(company, workspace=None, token="test-token"):
+	return frappe.get_doc(
+		{
+			"doctype": "Bevatel Account",
+			"company": company,
+			"workspace_id": workspace or str(uuid4()),
+			"api_token": token,
+			"enabled": 1,
+		}
+	).insert()
+
+
+class TestBevatelAccount(FrappeTestCase):
+	def setUp(self):
+		frappe.db.savepoint("bevatel_account_test")
+		self.addCleanup(frappe.db.rollback, save_point="bevatel_account_test")
+
+	@patch(POST)
+	def test_two_companies_use_their_own_saved_credentials(self, post):
+		first = make_account("_Test Company", token="first-token")
+		second = make_account("_Test Company 1", token="second-token")
+		post.return_value.status_code = 200
+		post.return_value.json.return_value = {"success_code": 200}
+		self.assertNotEqual(first.reload().api_token, "first-token")
+		first.save()
+		second.api_token = "rotated-token"
+		second.save()
+
+		for account, token in [(first, "first-token"), (second, "rotated-token")]:
+			check_connection(account.name)
+			args = post.call_args.kwargs
+			self.assertEqual(args["headers"]["x-workspace-id"], account.workspace_id)
+			self.assertEqual(args["headers"]["Authorization"], "Bearer " + token)
+			self.assertFalse(args["allow_redirects"])
+
+	def test_unique_company_and_normalized_workspace(self):
+		account = make_account("_Test Company")
+		with self.assertRaises(frappe.UniqueValidationError):
+			make_account("_Test Company")
+		with self.assertRaises(frappe.UniqueValidationError):
+			make_account("_Test Company 1", account.workspace_id.upper())
+
+	def test_invalid_workspace_and_placeholder_token(self):
+		with self.assertRaises(frappe.ValidationError):
+			make_account("_Test Company", workspace="not-a-uuid")
+		with self.assertRaises(frappe.ValidationError):
+			make_account("_Test Company", token="*****")
+
+	@patch(POST)
+	def test_disabled_and_unauthorized_do_not_contact_bevatel(self, post):
+		account = make_account("_Test Company")
+		account.enabled = 0
+		account.save()
+		with self.assertRaises(frappe.ValidationError):
+			check_connection(account.name)
+		self.addCleanup(frappe.set_user, frappe.session.user)
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			check_connection(account.name)
+		post.assert_not_called()
+
+	@patch(POST)
+	def test_failed_probe_does_not_expose_remote_body(self, post):
+		account = make_account("_Test Company")
+		post.return_value.status_code = 403
+		post.return_value.text = "private response content"
+		with self.assertRaises(frappe.ValidationError) as error:
+			check_connection(account.name)
+		self.assertNotIn(post.return_value.text, str(error.exception))
+		post.return_value.status_code = 200
+		post.return_value.json.return_value = {}
+		with self.assertRaises(frappe.ValidationError):
+			check_connection(account.name)

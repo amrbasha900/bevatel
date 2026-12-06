@@ -1,16 +1,24 @@
-### Bevatel
+# Bevatel for ERPNext
 
-bevatel for API Integration
+Configure a separate Bevatel workspace and API token for each ERPNext company.
 
-### Installation
+### Installation (ERPNext v15)
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+From the bench directory, fetch the app and install it on an ERPNext site:
 
 ```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch develop
-bench install-app bevatel
+bench get-app https://github.com/amrbasha900/bevatel.git
+bench --site SITE_NAME install-app bevatel
 ```
+
+For a site that already has the app installed, run `bench --site SITE_NAME migrate` after updating the code.
+
+### Company connections
+
+1. Sign in as a System Manager and open **Bevatel → Company Connections → Add Bevatel Account**.
+2. Select the ERPNext company and enter its Bevatel workspace UUID and API token. Each company and each workspace can appear once per site. Frappe stores the token as an encrypted Password field.
+3. Save the enabled connection, then click **Test Connection**. The test reads a small Business Chat conversation report using that account's workspace and token. It requires the `businesschat.reports.conversations` scope and does not import conversations.
+4. Repeat for another company. To rotate a token, edit the corresponding account, save, and test again.
 
 ### Contributing
 
