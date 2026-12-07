@@ -2,6 +2,21 @@ frappe.ui.form.on("Bevatel Account", {
 	refresh(frm) {
 		if (frm.is_new() || !frm.doc.enabled || !frm.perm[0].write) return;
 
+		frm.add_custom_button(__("Import Activity Page"), () => {
+			if (frm.is_dirty()) return frappe.msgprint(__("Save this account before importing."));
+			frappe.prompt([
+				{fieldname: "kind", label: __("Activity Type"), fieldtype: "Select", options: "Call\nConversation", reqd: 1},
+				{fieldname: "start", label: __("From Date"), fieldtype: "Date", default: frappe.datetime.get_today(), reqd: 1},
+				{fieldname: "end", label: __("To Date"), fieldtype: "Date", default: frappe.datetime.get_today(), reqd: 1},
+				{fieldname: "page", label: __("Page"), fieldtype: "Int", default: 1, reqd: 1}
+			], values => frappe.call({
+				method: "bevatel.sync.import_page",
+				args: {account: frm.doc.name, ...values},
+				freeze: true,
+				callback: r => frappe.msgprint(__("Processed {0} rows.", [r.message]))
+			}), __("Import Activity Page"));
+		});
+
 		frm.add_custom_button(__("Test Connection"), () => {
 			if (frm.is_dirty()) {
 				frappe.msgprint(__("Save your changes before testing the connection."));
