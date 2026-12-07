@@ -1,0 +1,12 @@
+{
+ "doctype": "Number Card",
+ "name": "Bevatel Call Count",
+ "label": "Bevatel Call Count",
+ "module": "Bevatel",
+ "is_standard": 1,
+ "type": "Document Type",
+ "document_type": "Bevatel Call",
+ "function": "Count",
+ "filters_json": "[]",
+ "is_public": 1
+}

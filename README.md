@@ -71,3 +71,15 @@ Run on the bench host with the Bevatel Account document name and the export dire
 Review matched, existing, unmatched and invalid counts. Repeat with JSON false to save private attachments.
 To receive Business Chat events configure /api/method/bevatel.chat_events.receive?workspace=WORKSPACE_UUID
 and the same company-specific BevatelWebhookSecret header as the call webhook.
+
+### CRM workspace
+
+After migrating, Bevatel Call, Conversation and Message have separate lists and document links.
+The original activity keeps recording attachments and timeline links. Historical activities are projected
+during migration. Calls and conversations with a valid phone create a Lead when no company Lead matches
+the last nine digits in mobile_no, whatsapp_no or phone. Multiple matches require manual resolution.
+Each Bevatel contact has a company-scoped mapping to a standard ERPNext Contact.
+Automatic chat import updates contacts, or use Import from Bevatel > Contacts independently.
+Import campaigns to process campaign call logs, including unexpired recording links when available.
+The workspace cards and charts count stored records; the provider reports query the selected company
+on demand, one page at a time. API reports require System Manager and the relevant Bevatel scopes.

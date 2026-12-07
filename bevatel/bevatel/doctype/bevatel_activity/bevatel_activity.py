@@ -15,6 +15,11 @@ class BevatelActivity(Document):
             if lead.company != self.company:
                 frappe.throw(frappe._("Select a lead for the same company."))
 
+    def on_update(self):
+        if not self.is_new() and frappe.db.exists("Bevatel " + self.kind, self.name):
+            frappe.db.set_value("Bevatel " + self.kind, self.name,
+                                {"lead":self.lead, "opportunity":self.opportunity})
+
 
 @frappe.whitelist()
 def messages(activity: str, offset: int = 0):

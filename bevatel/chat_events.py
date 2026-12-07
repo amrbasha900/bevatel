@@ -32,10 +32,12 @@ def receive(workspace: str):
         frappe.throw(frappe._("Missing conversation ID."))
     parent = {"id": chat["id"], "status": chat.get("status"), "channel": chat.get("channel"),
               "created_at": event_time(chat.get("created_at"))}
-    store_rows(account, "Conversation", today(), [parent])
+    contact = (chat.get("meta") or {}).get("sender") or {}
+    phone = contact.get("phone_number") or contact.get("phone")
+    store_rows(account, "Conversation", today(), [parent], phone=phone, contact_id=contact.get("id"))
     if is_message:
         sender = body.get("sender") or {}
-        message = dict(id=body.get("id"), content=body.get("content"), status=body.get("status"),
+        message = dict(campaign_id=body.get("campaign_id") or body.get("broadcastId"), id=body.get("id"), content=body.get("content"), status=body.get("status"),
                        created_at=event_time(body.get("created_at")), sender_type=sender.get("type"),
                        sender_name=sender.get("name"))
         store_rows(account, "Message", today(), [message], conversation=str(chat["id"]))

@@ -1,0 +1,14 @@
+{
+ "doctype": "Report",
+ "name": "Bevatel Chat Campaigns",
+ "report_name": "Bevatel Chat Campaigns",
+ "ref_doctype": "Bevatel Call",
+ "module": "Bevatel",
+ "is_standard": "Yes",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ]
+}

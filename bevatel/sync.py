@@ -79,6 +79,7 @@ def has_next(body, page, rows):
 def store_rows(doc, kind, first, rows, conversation=None, phone=None, contact_id=None):
     account = doc.name
     frappe.db.get_value("Bevatel Account", account, "name", for_update=True)
+    lead_index = {}
     for row in rows:
         external = row.get("id", row.get("_id", row.get("conversationId") if kind == "Conversation" else None)) if isinstance(row, dict) else None
         if not isinstance(external, (str, int)) or not str(external).strip():
@@ -111,6 +112,8 @@ def store_rows(doc, kind, first, rows, conversation=None, phone=None, contact_id
             frappe.get_doc(dict(doctype="Bevatel Activity", company=doc.company, kind=kind,
                                 provider_id=str(external), period_start=first, **values)).insert(
                                     ignore_permissions=True, set_name=key)
+        from bevatel.crm import project
+        project(key, doc, row, lead_index)
         if values.get("recording_url") and not frappe.db.get_value("Bevatel Activity", key, "recording_file"):
             from bevatel.audio_files import queue_recording
             queue_recording(key)

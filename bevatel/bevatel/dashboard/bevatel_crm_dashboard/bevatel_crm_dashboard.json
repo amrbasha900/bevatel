@@ -1,0 +1,31 @@
+{
+ "doctype": "Dashboard",
+ "name": "Bevatel CRM Dashboard",
+ "dashboard_name": "Bevatel CRM Dashboard",
+ "module": "Bevatel",
+ "is_standard": 1,
+ "charts": [
+  {
+   "chart": "Bevatel Daily Calls",
+   "width": "Half"
+  },
+  {
+   "chart": "Bevatel Daily Conversations",
+   "width": "Half"
+  }
+ ],
+ "cards": [
+  {
+   "card": "Bevatel Call Count"
+  },
+  {
+   "card": "Bevatel Conversation Count"
+  },
+  {
+   "card": "Bevatel Message Count"
+  },
+  {
+   "card": "Bevatel Campaign Count"
+  }
+ ]
+}

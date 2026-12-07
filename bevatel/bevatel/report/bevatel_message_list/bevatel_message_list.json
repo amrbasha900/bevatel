@@ -1,0 +1,14 @@
+{
+ "doctype": "Report",
+ "name": "Bevatel Message List",
+ "report_name": "Bevatel Message List",
+ "ref_doctype": "Bevatel Call",
+ "module": "Bevatel",
+ "is_standard": "Yes",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ]
+}

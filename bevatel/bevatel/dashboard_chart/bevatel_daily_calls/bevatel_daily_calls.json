@@ -1,0 +1,16 @@
+{
+ "doctype": "Dashboard Chart",
+ "name": "Bevatel Daily Calls",
+ "chart_name": "Bevatel Daily Calls",
+ "module": "Bevatel",
+ "is_standard": 1,
+ "is_public": 1,
+ "chart_type": "Count",
+ "document_type": "Bevatel Call",
+ "based_on": "activity_date",
+ "time_interval": "Daily",
+ "timespan": "Last Month",
+ "timeseries": 1,
+ "type": "Line",
+ "filters_json": "[]"
+}

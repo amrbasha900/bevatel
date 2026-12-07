@@ -16,7 +16,7 @@ class HistoryTests(unittest.TestCase):
             [],
             [],
         ]
-        with patch.object(tasks, "request") as request, patch.object(tasks, "store_rows") as store:
+        with patch("bevatel.crm.sync_contact"), patch.object(tasks, "request") as request, patch.object(tasks, "store_rows") as store:
             request.side_effect = [{"success_code": "OK", "data": data} for data in responses]
             for _ in range(3):
                 self.assertFalse(tasks.chat_step(doc, state, day))

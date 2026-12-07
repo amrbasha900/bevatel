@@ -1,0 +1,122 @@
+{
+ "doctype": "DocType",
+ "name": "Bevatel Call",
+ "module": "Bevatel",
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Company",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "provider_id",
+   "label": "Provider Id",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "activity",
+   "label": "Activity",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Bevatel Activity"
+  },
+  {
+   "fieldname": "phone",
+   "label": "Phone",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "agent",
+   "label": "Agent",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "talk_time",
+   "label": "Talk Time",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider_time",
+   "label": "Provider Time",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "activity_date",
+   "label": "Activity Date",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "lead",
+   "label": "Lead",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Lead"
+  },
+  {
+   "fieldname": "opportunity",
+   "label": "Opportunity",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Opportunity"
+  },
+  {
+   "fieldname": "campaign",
+   "label": "Campaign",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Bevatel Campaign"
+  }
+ ],
+ "field_order": [
+  "company",
+  "provider_id",
+  "activity",
+  "phone",
+  "agent",
+  "talk_time",
+  "provider_time",
+  "activity_date",
+  "status",
+  "lead",
+  "opportunity",
+  "campaign"
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "company,provider_id"
+}

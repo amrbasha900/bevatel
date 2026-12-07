@@ -47,3 +47,15 @@ frappe.ui.form.on("Bevatel Account", {
 		});
 	},
 });
+
+frappe.ui.form.on("Bevatel Account", {
+    refresh(frm) {
+        if (frm.is_new() || !frm.doc.enabled) return;
+        for (const directory of ["Contacts", "Agents", "Queues", "Channels", "Campaigns"]) {
+            frm.add_custom_button(__(directory), () => frappe.call({
+                method: "bevatel.directories.sync_directory", args: {account: frm.doc.name, directory},
+                callback: () => frappe.show_alert(__("Sync queued"))
+            }), __("Import from Bevatel"));
+        }
+    }
+});

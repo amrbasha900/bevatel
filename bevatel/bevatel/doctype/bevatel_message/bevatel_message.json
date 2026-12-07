@@ -1,0 +1,136 @@
+{
+ "doctype": "DocType",
+ "name": "Bevatel Message",
+ "module": "Bevatel",
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Company",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "provider_id",
+   "label": "Provider Id",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "activity",
+   "label": "Activity",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Bevatel Activity"
+  },
+  {
+   "fieldname": "conversation",
+   "label": "Conversation",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Bevatel Conversation"
+  },
+  {
+   "fieldname": "sender_type",
+   "label": "Sender Type",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sender_name",
+   "label": "Sender Name",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "message_text",
+   "label": "Message Text",
+   "fieldtype": "Long Text",
+   "read_only": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "provider_time",
+   "label": "Provider Time",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "activity_date",
+   "label": "Activity Date",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "lead",
+   "label": "Lead",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Lead"
+  },
+  {
+   "fieldname": "opportunity",
+   "label": "Opportunity",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Opportunity"
+  },
+  {
+   "fieldname": "campaign",
+   "label": "Campaign",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Bevatel Campaign"
+  }
+ ],
+ "field_order": [
+  "company",
+  "provider_id",
+  "activity",
+  "conversation",
+  "sender_type",
+  "sender_name",
+  "message_text",
+  "provider_time",
+  "activity_date",
+  "status",
+  "lead",
+  "opportunity",
+  "campaign"
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1
+  }
+ ],
+ "search_fields": "company,provider_id"
+}

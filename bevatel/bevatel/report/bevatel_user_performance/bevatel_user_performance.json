@@ -1,0 +1,14 @@
+{
+ "doctype": "Report",
+ "name": "Bevatel User Performance",
+ "report_name": "Bevatel User Performance",
+ "ref_doctype": "Bevatel Call",
+ "module": "Bevatel",
+ "is_standard": "Yes",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ]
+}

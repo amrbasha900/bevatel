@@ -79,6 +79,9 @@ def chat_step(doc, state, today):
         if not rows:
             state.clear()
             return True
+        from bevatel.crm import sync_contact
+        for row in rows:
+            sync_contact(doc, row)
         state.update(page=page + 1, contacts=[{"id": row["id"], "phone": row.get("phone_number") or row.get("phone")} for row in rows])
     return False
 
