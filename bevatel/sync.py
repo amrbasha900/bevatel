@@ -76,7 +76,7 @@ def has_next(body, page, rows):
     return len(rows) == 50
 
 
-def store_rows(doc, kind, first, rows, conversation=None, phone=None):
+def store_rows(doc, kind, first, rows, conversation=None, phone=None, contact_id=None):
     account = doc.name
     frappe.db.get_value("Bevatel Account", account, "name", for_update=True)
     for row in rows:
@@ -89,8 +89,14 @@ def store_rows(doc, kind, first, rows, conversation=None, phone=None):
                       phone=row.get("number") or phone, talk_time=row.get("talk_time"),
                       conversation_id=conversation, sender_type=row.get("sender_type"),
                       message_text=row.get("content") if kind == "Message" else None)
+        if kind in ("Conversation", "Message"):
+            values.update(channel=row.get("channel_name") or row.get("channel") or row.get("channelId"),
+                          contact_id=contact_id or row.get("contactId"),
+                          sender_name=row.get("sender_name") or row.get("senderName"))
         if kind == "Call" and recording_url(row.get("call_record_url")):
             values["recording_url"] = row["call_record_url"]
+        if kind == "Message" and conversation:
+            values["conversation"] = hashlib.sha256(f"{account}/{doc.workspace_id}/Conversation/{conversation}".encode()).hexdigest()
         timestamp = values["provider_time"]
         if timestamp:
             try:
@@ -105,4 +111,7 @@ def store_rows(doc, kind, first, rows, conversation=None, phone=None):
             frappe.get_doc(dict(doctype="Bevatel Activity", company=doc.company, kind=kind,
                                 provider_id=str(external), period_start=first, **values)).insert(
                                     ignore_permissions=True, set_name=key)
+        if values.get("recording_url") and not frappe.db.get_value("Bevatel Activity", key, "recording_file"):
+            from bevatel.audio_files import queue_recording
+            queue_recording(key)
     return len(rows)

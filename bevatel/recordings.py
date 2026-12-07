@@ -34,9 +34,12 @@ def call_ended():
     row = body.get("data")
     if body.get("service") != "call-center" or not isinstance(row, dict) or not row.get("id"):
         frappe.throw(frappe._("Invalid webhook payload."))
+    event = {"id": row["id"], "date": row.get("ended_at"), "agent": row.get("extension"),
+             "status": row.get("dial_status"), "number": row.get("connected_line_num")}
     if row.get("call_record_url"):
         url = recording_url(row["call_record_url"])
         if not url:
             frappe.throw(frappe._("Invalid recording URL."))
-        store_rows(doc, "Call", today(), [{"id": row["id"], "call_record_url": url, "date": row.get("ended_at")}])
+        event["call_record_url"] = url
+    store_rows(doc, "Call", today(), [event])
     return {"received": True}

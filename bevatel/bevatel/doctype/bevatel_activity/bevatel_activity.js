@@ -1,9 +1,18 @@
 frappe.ui.form.on("Bevatel Activity", {
     refresh(frm) {
-        if (frm.doc.kind !== "Call" || !frm.doc.recording_url) return;
+        if (frm.doc.kind === "Conversation") {
+            frm.add_custom_button(__("Conversation Messages"), () => show_messages(frm));
+        }
+        if (frm.doc.kind !== "Call" || !(frm.doc.recording_file || frm.doc.recording_url)) return;
+        if (!frm.doc.recording_file && frappe.user_roles.includes("System Manager")) {
+            frm.add_custom_button(__("Save Recording Attachment"), () => frappe.call({
+                method: "bevatel.audio_files.retry", args: {activity: frm.doc.name},
+                callback: () => frappe.show_alert(__("Recording download queued"))
+            }));
+        }
         let url;
-        try { url = new URL(frm.doc.recording_url); } catch { return; }
-        if (url.protocol !== "https:" || url.username || url.password) return;
+        try { url = new URL(frm.doc.recording_file || frm.doc.recording_url, window.location.origin); } catch { return; }
+        if ((url.origin !== location.origin && url.protocol !== "https:") || url.username || url.password) return;
         frm.add_custom_button(__("Listen to Recording"), () => {
             const dialog = new frappe.ui.Dialog({
                 title: __("Call Recording"),
@@ -19,3 +28,31 @@ frappe.ui.form.on("Bevatel Activity", {
         });
     }
 });
+
+function show_messages(frm) {
+    const dialog = new frappe.ui.Dialog({
+        title: __("Conversation Messages"),
+        fields: [{fieldtype: "HTML", fieldname: "history"}]
+    });
+    const history = dialog.fields_dict.history.$wrapper;
+    let offset = 0;
+    async function load() {
+        const {message: rows} = await frappe.call({
+            method: "bevatel.bevatel.doctype.bevatel_activity.bevatel_activity.messages",
+            args: {activity: frm.doc.name, offset}
+        });
+        for (const row of rows) {
+            const section = $("<div>").addClass("py-2 border-bottom").appendTo(history);
+            $("<a>").attr("href", frappe.utils.get_form_link("Bevatel Activity", row.name))
+                .text([row.provider_time, row.sender_name, row.sender_type, row.status].filter(Boolean).join(" · ") || __("Message"))
+                .appendTo(section);
+            if (row.message_text) $("<div>").css("white-space", "pre-wrap").text(row.message_text).appendTo(section);
+        }
+        offset += rows.length;
+        if (!offset) history.text(__("No messages imported yet."));
+        if (rows.length === 50) $("<button>").addClass("btn btn-default").text(__("More"))
+            .one("click", function () { $(this).remove(); load(); }).appendTo(history);
+    }
+    dialog.show();
+    load();
+}

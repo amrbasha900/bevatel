@@ -20,7 +20,12 @@
   "activity_date",
   "message_text",
   "lead",
-  "recording_url"
+  "recording_url",
+  "recording_file",
+  "conversation",
+  "channel",
+  "contact_id",
+  "sender_name"
  ],
  "fields": [
   {
@@ -146,6 +151,43 @@
    "fieldtype": "Small Text",
    "read_only": 1,
    "depends_on": "eval:doc.kind==\"Call\" && doc.recording_url"
+  },
+  {
+   "fieldname": "recording_file",
+   "label": "Recording Attachment",
+   "fieldtype": "Attach",
+   "read_only": 1,
+   "depends_on": "eval:doc.kind==\"Call\""
+  },
+  {
+   "fieldname": "conversation",
+   "label": "Conversation",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "depends_on": "eval:doc.kind==\"Message\"",
+   "options": "Bevatel Activity",
+   "search_index": 1
+  },
+  {
+   "fieldname": "channel",
+   "label": "Channel",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "depends_on": "eval:doc.channel"
+  },
+  {
+   "fieldname": "contact_id",
+   "label": "Bevatel Contact ID",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "depends_on": "eval:doc.contact_id"
+  },
+  {
+   "fieldname": "sender_name",
+   "label": "Sender Name",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "depends_on": "eval:doc.sender_name"
   }
  ],
  "permissions": [

@@ -47,3 +47,8 @@ Listen to Recording,استمع إلى التسجيل
 Call Recording,تسجيل المكالمة
 Recording Webhook Secret,سر استقبال تسجيلات المكالمات
 Call Recording URL,رابط تسجيل المكالمة
+Conversation Messages,رسائل المحادثة
+Save Recording Attachment,حفظ مرفق التسجيل
+Recording download queued,تمت جدولة تنزيل التسجيل
+Recording Attachment,مرفق تسجيل المكالمة
+No messages imported yet.,لم تُستورد رسائل لهذه المحادثة بعد.

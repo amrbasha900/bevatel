@@ -57,7 +57,8 @@ def chat_step(doc, state, today):
         body = request(doc, "POST", "/messages/by-conversation", json={
             "conversationId": conversation, "page": msg_page, "limit": 50})
         rows = rows_from_response(body, "Message")
-        store_rows(doc, "Message", today, rows, conversation=conversation, phone=state.get("phone"))
+        store_rows(doc, "Message", today, rows, conversation=conversation, phone=state.get("phone"),
+                   contact_id=state.get("contact_id"))
         if has_next(body, msg_page, rows):
             state["message_page"] = msg_page + 1
         else:
@@ -67,8 +68,9 @@ def chat_step(doc, state, today):
         contact = state["contacts"][0]
         body = request(doc, "GET", "/conversations/conversation/previous-conversation", params={"id": contact["id"]})
         rows = rows_from_response(body, "Conversation")
-        store_rows(doc, "Conversation", today, rows, phone=contact.get("phone"))
+        store_rows(doc, "Conversation", today, rows, phone=contact.get("phone"), contact_id=contact["id"])
         state["phone"] = contact.get("phone")
+        state["contact_id"] = contact["id"]
         state["conversations"] = [row.get("id") or row.get("_id") or row["conversationId"] for row in rows]
         state["contacts"].pop(0)
     else:

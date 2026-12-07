@@ -14,3 +14,17 @@ class BevatelActivity(Document):
             lead.check_permission("read")
             if lead.company != self.company:
                 frappe.throw(frappe._("Select a lead for the same company."))
+
+
+@frappe.whitelist()
+def messages(activity: str, offset: int = 0):
+    doc = frappe.get_doc("Bevatel Activity", activity)
+    doc.check_permission("read")
+    if doc.kind != "Conversation":
+        frappe.throw(frappe._("Select a conversation."))
+    fields = ["name", "provider_time", "sender_type", "sender_name", "status"]
+    if "message_text" in frappe.get_meta(doc.doctype).get_permitted_fieldnames():
+        fields.append("message_text")
+    return frappe.get_list(doc.doctype, fields=fields,
+                           filters={"company": doc.company, "kind": "Message", "conversation": doc.name},
+                           order_by="provider_time asc, name asc", start=max(offset, 0), page_length=50)
