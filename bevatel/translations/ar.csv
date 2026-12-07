@@ -43,3 +43,7 @@ Bevatel Activity,نشاط بفيتال
 Message Text,نص الرسالة
 Provider Agent,موظف بفيتال
 Provider Status,الحالة في بفيتال
+Listen to Recording,استمع إلى التسجيل
+Call Recording,تسجيل المكالمة
+Recording Webhook Secret,سر استقبال تسجيلات المكالمات
+Call Recording URL,رابط تسجيل المكالمة

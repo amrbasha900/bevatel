@@ -14,7 +14,8 @@
   "sync_from",
   "sync_chat",
   "calls_cursor",
-  "chat_cursor"
+  "chat_cursor",
+  "recording_webhook_secret"
  ],
  "fields": [
   {
@@ -90,6 +91,13 @@
    "hidden": 1,
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "recording_webhook_secret",
+   "label": "Recording Webhook Secret",
+   "fieldtype": "Password",
+   "no_copy": 1,
+   "description": "Use a unique random secret for this workspace. Configure the same value in the X-Bevatel-Webhook-Secret header."
   }
  ],
  "index_web_pages_for_search": 0,

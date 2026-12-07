@@ -19,7 +19,8 @@
   "sender_type",
   "activity_date",
   "message_text",
-  "lead"
+  "lead",
+  "recording_url"
  ],
  "fields": [
   {
@@ -138,6 +139,13 @@
    "label": "Lead",
    "fieldtype": "Link",
    "options": "Lead"
+  },
+  {
+   "fieldname": "recording_url",
+   "label": "Call Recording URL",
+   "fieldtype": "Small Text",
+   "read_only": 1,
+   "depends_on": "eval:doc.kind==\"Call\" && doc.recording_url"
   }
  ],
  "permissions": [

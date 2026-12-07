@@ -6,6 +6,8 @@ import frappe
 import requests
 from frappe.utils import getdate
 
+from bevatel.recordings import recording_url
+
 from bevatel.bevatel.doctype.bevatel_account.bevatel_account import API_ROOT, SUCCESS_CODES
 
 
@@ -87,6 +89,8 @@ def store_rows(doc, kind, first, rows, conversation=None, phone=None):
                       phone=row.get("number") or phone, talk_time=row.get("talk_time"),
                       conversation_id=conversation, sender_type=row.get("sender_type"),
                       message_text=row.get("content") if kind == "Message" else None)
+        if kind == "Call" and recording_url(row.get("call_record_url")):
+            values["recording_url"] = row["call_record_url"]
         timestamp = values["provider_time"]
         if timestamp:
             try:
