@@ -1,7 +1,25 @@
 frappe.ui.form.on("Bevatel Activity", {
     refresh(frm) {
         if (frm.doc.kind === "Conversation") {
+            if (frappe.user_roles.includes("System Manager")) {
+                frm.add_custom_button(__("Fetch Conversation Messages"), async () => {
+                    let page = 1;
+                    let more;
+                    do {
+                        const {message} = await frappe.call({
+                            method: "bevatel.bevatel.doctype.bevatel_activity.bevatel_activity.refresh_messages",
+                            args: {activity: frm.doc.name, page}, freeze: true
+                        });
+                        more = message.more && message.count > 0;
+                        page++;
+                    } while (more);
+                    show_messages(frm);
+                });
+            }
             frm.add_custom_button(__("Conversation Messages"), () => show_messages(frm));
+        }
+        if (frm.doc.kind === "Call" && !frm.doc.recording_url && !frm.doc.recording_file) {
+            frm.dashboard.set_headline_alert(__("No recording link received for this call."));
         }
         if (frm.doc.kind !== "Call" || !(frm.doc.recording_file || frm.doc.recording_url)) return;
         if (!frm.doc.recording_file && frappe.user_roles.includes("System Manager")) {

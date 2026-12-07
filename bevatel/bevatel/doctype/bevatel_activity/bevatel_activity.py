@@ -28,3 +28,27 @@ def messages(activity: str, offset: int = 0):
     return frappe.get_list(doc.doctype, fields=fields,
                            filters={"company": doc.company, "kind": "Message", "conversation": doc.name},
                            order_by="provider_time asc, name asc", start=max(offset, 0), page_length=50)
+
+
+@frappe.whitelist(methods=["POST"])
+def refresh_messages(activity: str, page: int = 1):
+    import hashlib
+    from frappe.utils import today
+    from bevatel.sync import has_next, request, rows_from_response, store_rows
+
+    frappe.only_for("System Manager")
+    doc = frappe.get_doc("Bevatel Activity", activity)
+    doc.check_permission("write")
+    if doc.kind != "Conversation" or page < 1:
+        frappe.throw(frappe._("Select a conversation."))
+    account = frappe.get_doc("Bevatel Account", {"company": doc.company, "enabled": 1})
+    account.check_permission("write")
+    identity = f"{account.name}/{account.workspace_id}/Conversation/{doc.provider_id}"
+    if hashlib.sha256(identity.encode()).hexdigest() != activity:
+        frappe.throw(frappe._("The conversation belongs to another connection."))
+    body = request(account, "POST", "/messages/by-conversation", json={
+        "conversationId": doc.provider_id, "page": page, "limit": 50})
+    rows = rows_from_response(body, "Message")
+    store_rows(account, "Message", today(), rows, conversation=doc.provider_id, phone=doc.phone,
+               contact_id=doc.contact_id)
+    return {"count": len(rows), "more": has_next(body, page, rows)}

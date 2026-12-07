@@ -61,3 +61,13 @@ message text and link an activity to a Lead or Opportunity of the same company.
 Sales users can open Bevatel Activity Summary to group imported records by company,
 type, agent and status. Date filters use the provider activity date. Blank provider
 fields stay blank. Counts cover records imported so far.
+
+For historical call recordings exported by Bevatel, use one directory per workspace.
+Name each file with the exact provider call ID followed by the audio extension.
+Run on the bench host with the Bevatel Account document name and the export directory:
+
+    bench --site SITE execute bevatel.audio_files.import_exported_audio --kwargs '{"account":"ACCOUNT_NAME","directory":"/path/to/export","dry_run":true}'
+
+Review matched, existing, unmatched and invalid counts. Repeat with JSON false to save private attachments.
+To receive Business Chat events configure /api/method/bevatel.chat_events.receive?workspace=WORKSPACE_UUID
+and the same company-specific BevatelWebhookSecret header as the call webhook.

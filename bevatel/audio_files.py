@@ -89,3 +89,48 @@ def retry(activity: str):
     frappe.only_for("System Manager")
     frappe.get_doc("Bevatel Activity", activity).check_permission("write")
     queue_recording(activity)
+
+
+def import_exported_audio(account, directory, dry_run=True):
+    """Bench-only import of Bevatel exports named with the exact provider call ID."""
+    import hashlib
+    from pathlib import Path
+
+    doc = frappe.get_doc("Bevatel Account", account)
+    folder = Path(directory).resolve(strict=True)
+    if not folder.is_dir():
+        raise ValueError("Expected an export directory")
+    counts = dict(matched=0, saved=0, existing=0, unmatched=0, invalid=0)
+    for path in sorted(folder.iterdir()):
+        if path.is_symlink() or not path.is_file():
+            continue
+        name = hashlib.sha256(f"{doc.name}/{doc.workspace_id}/Call/{path.stem}".encode()).hexdigest()
+        row = frappe.db.get_value("Bevatel Activity", {"name": name, "company": doc.company, "kind": "Call"},
+                                  ["name", "recording_file"], as_dict=True)
+        if not row:
+            counts["unmatched"] += 1
+            continue
+        if row.recording_file:
+            counts["existing"] += 1
+            continue
+        with path.open("rb") as source:
+            content = source.read(get_max_file_size() + 1)
+        try:
+            extension = audio_format(content)
+        except ValueError:
+            counts["invalid"] += 1
+            continue
+        if len(content) > get_max_file_size():
+            counts["invalid"] += 1
+            continue
+        counts["matched"] += 1
+        if not dry_run:
+            current = frappe.db.get_value("Bevatel Activity", name, ["name", "recording_file"],
+                                          as_dict=True, for_update=True)
+            if current and not current.recording_file:
+                file = save_file(f"call-{name}.{extension}", content, "Bevatel Activity", name,
+                                 is_private=1, df="recording_file")
+                frappe.db.set_value("Bevatel Activity", name, "recording_file", file.file_url)
+                frappe.db.commit()
+                counts["saved"] += 1
+    return counts
