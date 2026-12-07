@@ -2,11 +2,13 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import frappe
+import requests
 from frappe.tests.utils import FrappeTestCase
 
 from bevatel.bevatel.doctype.bevatel_account.bevatel_account import test_connection as check_connection
 
 POST = "bevatel.bevatel.doctype.bevatel_account.bevatel_account.requests.post"
+GET = "bevatel.bevatel.doctype.bevatel_account.bevatel_account.requests.get"
 
 
 def make_account(company, workspace=None, token="test-token"):
@@ -85,4 +87,39 @@ class TestBevatelAccount(FrappeTestCase):
 		post.return_value.status_code = 200
 		post.return_value.json.return_value = {}
 		with self.assertRaises(frappe.ValidationError):
+			check_connection(account.name)
+
+	@patch(GET)
+	@patch(POST)
+	def test_report_not_found_compares_channels_without_certifying_reports(self, post, get):
+		account = make_account("_Test Company")
+		reference = str(uuid4())
+		post.return_value.status_code = 404
+		post.return_value.headers = {"request-id": reference}
+		get.return_value.status_code = 200
+		get.return_value.json.return_value = {"success_code": 200, "data": []}
+		with self.assertRaisesRegex(frappe.ValidationError, "Channel access verified") as error:
+			check_connection(account.name)
+		self.assertIn(reference, str(error.exception))
+		get.assert_called_once_with(
+			"https://api.bevatel.com/v1/conversations/channels",
+			headers={"Authorization": "Bearer test-token"},
+			params={"page": 1, "limit": 1},
+			timeout=(4, 10),
+			allow_redirects=False,
+		)
+
+		post.return_value.headers = {"request-id": "private provider details"}
+		for status in (401, 403, 404, 429):
+			with self.subTest(status=status):
+				get.return_value.status_code = status
+				with self.assertRaisesRegex(frappe.ValidationError, f"channels returned HTTP {status}") as error:
+					check_connection(account.name)
+				self.assertNotIn("private provider details", str(error.exception))
+		get.return_value.status_code = 200
+		get.return_value.json.side_effect = ValueError()
+		with self.assertRaisesRegex(frappe.ValidationError, "unexpected response"):
+			check_connection(account.name)
+		get.side_effect = requests.Timeout()
+		with self.assertRaisesRegex(frappe.ValidationError, "Could not reach the channels"):
 			check_connection(account.name)

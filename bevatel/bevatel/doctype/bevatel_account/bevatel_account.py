@@ -7,6 +7,9 @@ from frappe import _
 from frappe.model.document import Document
 
 
+API_ROOT = "https://api.bevatel.com/v1"
+
+
 class BevatelAccount(Document):
 	def validate(self):
 		try:
@@ -29,12 +32,13 @@ def test_connection(account: str):
 	if not doc.enabled:
 		frappe.throw(_("Enable this connection before testing it."))
 
+	authorization = "Bearer " + doc.get_password("api_token")
 	now = datetime.now(timezone.utc)
 	try:
 		response = requests.post(
-			"https://api.bevatel.com/v1/business-chat/reports/conversations/list",
+			f"{API_ROOT}/business-chat/reports/conversations/list",
 			headers={
-				"Authorization": "Bearer " + doc.get_password("api_token"),
+				"Authorization": authorization,
 				"x-workspace-id": doc.workspace_id,
 			},
 			json={
@@ -53,6 +57,18 @@ def test_connection(account: str):
 		frappe.throw(_("Bevatel rejected the API token."))
 	if response.status_code == 403:
 		frappe.throw(_("Check access to this workspace and the businesschat.reports.conversations scope."))
+	if response.status_code == 404:
+		message = _diagnose_report_not_found(authorization)
+		# Only relay an opaque provider reference. Response bodies may contain customer data.
+		reference = response.headers.get("request-id") or response.headers.get("x-request-id")
+		if reference:
+			try:
+				reference = UUID(reference)
+			except ValueError:
+				reference = None
+			if reference:
+				message += " " + _("Bevatel request ID {0}.").format(reference)
+		frappe.throw(message)
 	if response.status_code == 429:
 		frappe.throw(_("Bevatel rate limit reached. Try again later."))
 	if response.status_code != 200:
@@ -67,3 +83,31 @@ def test_connection(account: str):
 		frappe.throw(_("Bevatel returned an unexpected response."))
 
 	return _("Connection verified. Conversation reports are accessible for this workspace.")
+
+
+def _diagnose_report_not_found(authorization):
+	"""Compare the workspace report with a token-only read on the same Developer API."""
+	try:
+		channels = requests.get(
+			f"{API_ROOT}/conversations/channels",
+			headers={"Authorization": authorization},
+			params={"page": 1, "limit": 1},
+			timeout=(4, 10),
+			allow_redirects=False,
+		)
+	except requests.RequestException:
+		return _("The report returned HTTP 404. Could not reach the channels endpoint to compare.")
+
+	if channels.status_code != 200:
+		return _("The report returned HTTP 404 and channels returned HTTP {0}.").format(channels.status_code)
+
+	try:
+		result = channels.json()
+	except ValueError:
+		result = None
+	if isinstance(result, dict) and result.get("success_code") == 200 and isinstance(result.get("data"), list):
+		return _(
+			"Channel access verified. The conversation report returned HTTP 404. "
+			"Ask Bevatel to confirm the report URL and its availability for this workspace."
+		)
+	return _("The report returned HTTP 404. Channels returned HTTP 200 with an unexpected response.")

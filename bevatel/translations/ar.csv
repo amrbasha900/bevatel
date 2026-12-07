@@ -20,3 +20,8 @@ Connection verified. Conversation reports are accessible for this workspace.,ت�
 Test Connection,اختبار الاتصال
 Save your changes before testing the connection.,احفظ التغييرات قبل اختبار الاتصال.
 Testing the Bevatel connection…,جارٍ اختبار الاتصال ببفيتال…
+Bevatel request ID {0}.,معرّف الطلب لدى بفيتال {0}.
+The report returned HTTP 404. Could not reach the channels endpoint to compare.,رجع تقرير المحادثات برمز HTTP 404 وتعذّر الاتصال بمسار القنوات للمقارنة.
+The report returned HTTP 404 and channels returned HTTP {0}.,رجع تقرير المحادثات برمز HTTP 404 ورجعت قائمة القنوات برمز HTTP {0}.
+Channel access verified. The conversation report returned HTTP 404. Ask Bevatel to confirm the report URL and its availability for this workspace.,نجحت قراءة القنوات. رجع تقرير المحادثات برمز HTTP 404. اطلب من بفيتال تأكيد رابط التقرير وإتاحته لمساحة العمل هذه.
+The report returned HTTP 404. Channels returned HTTP 200 with an unexpected response.,رجع تقرير المحادثات برمز HTTP 404 ورجعت القنوات برمز HTTP 200 بصيغة غير متوقعة.
