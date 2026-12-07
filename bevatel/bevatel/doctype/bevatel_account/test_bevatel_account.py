@@ -28,16 +28,20 @@ class TestBevatelAccount(FrappeTestCase):
 
 	@patch(POST)
 	def test_two_companies_use_their_own_saved_credentials(self, post):
-		first = make_account("_Test Company", token="first-token")
+		long_token = "x" * 391
+		token_field = frappe.get_meta("Bevatel Account").get_field("api_token")
+		self.assertGreaterEqual(token_field.length or 140, len(long_token))
+		first = make_account("_Test Company", token=long_token)
 		second = make_account("_Test Company 1", token="second-token")
 		post.return_value.status_code = 200
 		post.return_value.json.return_value = {"success_code": 200}
-		self.assertNotEqual(first.reload().api_token, "first-token")
+		self.assertNotEqual(first.reload().api_token, long_token)
+		self.assertEqual(first.get_password("api_token"), long_token)
 		first.save()
 		second.api_token = "rotated-token"
 		second.save()
 
-		for account, token in [(first, "first-token"), (second, "rotated-token")]:
+		for account, token in [(first, long_token), (second, "rotated-token")]:
 			check_connection(account.name)
 			args = post.call_args.kwargs
 			self.assertEqual(args["headers"]["x-workspace-id"], account.workspace_id)

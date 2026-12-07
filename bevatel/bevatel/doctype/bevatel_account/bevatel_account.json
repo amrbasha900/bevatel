@@ -45,13 +45,14 @@
    "fieldname": "api_token",
    "fieldtype": "Password",
    "label": "Bevatel API Token",
+   "length": 4096,
    "no_copy": 1,
    "reqd": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-06 00:00:00.000000",
+ "modified": "2026-12-07 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bevatel",
  "name": "Bevatel Account",
