@@ -10,14 +10,17 @@ frappe.ui.form.on("Bevatel Account", {
 
 			frappe.call({
 				method: "bevatel.bevatel.doctype.bevatel_account.bevatel_account.test_connection",
-				args: { account: frm.doc.name },
+				args: { account: frm.doc.name, show_diagnostics: true },
 				freeze: true,
 				freeze_message: __("Testing the Bevatel connection…"),
-				callback: (r) => frappe.msgprint({
-					title: __("Test Connection"),
-					indicator: "green",
-					message: r.message,
-				}),
+				callback: ({ message }) => {
+					const reportUnavailable = message?.report_verified === false;
+					frappe.msgprint({
+						title: __("Test Connection"),
+						indicator: reportUnavailable ? "orange" : "green",
+						message: reportUnavailable ? message.message : message,
+					});
+				},
 			});
 		});
 	},

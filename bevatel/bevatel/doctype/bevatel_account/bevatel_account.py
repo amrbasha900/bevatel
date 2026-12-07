@@ -8,6 +8,7 @@ from frappe.model.document import Document
 
 
 API_ROOT = "https://api.bevatel.com/v1"
+SUCCESS_CODES = (200, "200", "OK")
 
 
 class BevatelAccount(Document):
@@ -25,7 +26,7 @@ class BevatelAccount(Document):
 
 
 @frappe.whitelist(methods=["POST"])
-def test_connection(account: str):
+def test_connection(account: str, show_diagnostics: bool = False):
 	frappe.only_for("System Manager")
 	doc = frappe.get_doc("Bevatel Account", account)
 	doc.check_permission("write")
@@ -68,6 +69,8 @@ def test_connection(account: str):
 				reference = None
 			if reference:
 				message += " " + _("Bevatel request ID {0}.").format(reference)
+		if show_diagnostics:
+			return {"report_verified": False, "message": message}
 		frappe.throw(message)
 	if response.status_code == 429:
 		frappe.throw(_("Bevatel rate limit reached. Try again later."))
@@ -79,7 +82,9 @@ def test_connection(account: str):
 	except ValueError:
 		result = None
 
-	if not isinstance(result, dict) or result.get("success_code") != 200:
+	if not isinstance(result, dict) or "error_code" in result or result.get("success_code") not in SUCCESS_CODES:
+		frappe.throw(_("Bevatel returned an unexpected response."))
+	if result["success_code"] == "OK" and not isinstance(result.get("data"), dict):
 		frappe.throw(_("Bevatel returned an unexpected response."))
 
 	return _("Connection verified. Conversation reports are accessible for this workspace.")
@@ -105,7 +110,12 @@ def _diagnose_report_not_found(authorization):
 		result = channels.json()
 	except ValueError:
 		result = None
-	if isinstance(result, dict) and result.get("success_code") == 200 and isinstance(result.get("data"), list):
+	if (
+		isinstance(result, dict)
+		and "error_code" not in result
+		and result.get("success_code") in SUCCESS_CODES
+		and isinstance(result.get("data"), list)
+	):
 		return _(
 			"Channel access verified. The conversation report returned HTTP 404. "
 			"Ask Bevatel to confirm the report URL and its availability for this workspace."

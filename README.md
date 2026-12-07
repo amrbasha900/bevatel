@@ -20,7 +20,7 @@ For a site that already has the app installed, run `bench --site SITE_NAME migra
 3. Save the enabled connection, then click **Test Connection**. The test reads a small Business Chat conversation report using that account's workspace and token. It requires the `businesschat.reports.conversations` scope and does not import conversations.
 4. Repeat for another company. To rotate a token, edit the corresponding account, save, and test again.
 
-If the report returns HTTP 404, the test also reads one page of channels with the same company's token. The result shows whether channel access worked and includes the report request ID when Bevatel supplies a UUID. Report access is verified only when the report itself succeeds.
+If the report returns HTTP 404, the test reads one page of channels with the same company's token. Desk shows the two outcomes in a warning and includes the report request ID when Bevatel supplies a UUID. An HTTP 200 channel response with `success_code` of `200`, `"200"`, or `"OK"` and a list in `data` confirms channel access. Only a successful workspace report confirms report access.
 
 ### Contributing
 

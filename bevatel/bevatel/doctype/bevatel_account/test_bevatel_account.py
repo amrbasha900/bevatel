@@ -91,6 +91,43 @@ class TestBevatelAccount(FrappeTestCase):
 
 	@patch(GET)
 	@patch(POST)
+	def test_desk_reports_actual_channel_envelope_when_report_is_missing(self, post, get):
+		account = make_account("_Test Company")
+		post.return_value.status_code = 404
+		post.return_value.headers = {"Content-Type": "text/plain"}
+		get.return_value.status_code = 200
+		for code in (200, "200", "OK"):
+			for items in ([], [{"name": "private channel name"}]):
+				with self.subTest(code=code, empty=not items):
+					get.return_value.json.return_value = {
+						"success_code": code,
+						"data": items,
+						"message": "private provider message",
+					}
+					result = check_connection(account.name, show_diagnostics=True)
+					self.assertIs(result["report_verified"], False)
+					self.assertIn("Channel access verified", result["message"])
+					self.assertIn("HTTP 404", result["message"])
+					self.assertNotIn("private", result["message"])
+
+		for invalid in (
+			{"success_code": "unknown", "data": []},
+			{"success_code": "OK", "data": {}},
+			{"success_code": "OK", "error_code": 401, "data": []},
+		):
+			get.return_value.json.return_value = invalid
+			result = check_connection(account.name, show_diagnostics=True)
+			self.assertNotIn("Channel access verified", result["message"])
+
+		post.return_value.status_code = 200
+		post.return_value.json.return_value = {"success_code": "OK", "data": {}}
+		self.assertIn("Conversation reports are accessible", check_connection(account.name))
+		post.return_value.json.return_value = {"success_code": "OK"}
+		with self.assertRaises(frappe.ValidationError):
+			check_connection(account.name)
+
+	@patch(GET)
+	@patch(POST)
 	def test_report_not_found_compares_channels_without_certifying_reports(self, post, get):
 		account = make_account("_Test Company")
 		reference = str(uuid4())
