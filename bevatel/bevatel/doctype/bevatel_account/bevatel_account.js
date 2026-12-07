@@ -2,6 +2,13 @@ frappe.ui.form.on("Bevatel Account", {
 	refresh(frm) {
 		if (frm.is_new() || !frm.doc.enabled || !frm.perm[0].write) return;
 
+		if (frm.doc.sync_calls || frm.doc.sync_chat) {
+			frm.add_custom_button(__("Sync Now"), () => {
+				if (frm.is_dirty()) return frappe.msgprint(__("Save this account before syncing."));
+				frappe.call({method: "bevatel.tasks.sync_now", args: {account: frm.doc.name},
+					callback: () => frappe.show_alert(__("Sync queued"))});
+			});
+		}
 		frm.add_custom_button(__("Import Activity Page"), () => {
 			if (frm.is_dirty()) return frappe.msgprint(__("Save this account before importing."));
 			frappe.prompt([

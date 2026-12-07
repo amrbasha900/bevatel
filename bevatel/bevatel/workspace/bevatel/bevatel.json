@@ -1,5 +1,5 @@
 {
- "content": "[{\"id\":\"account_settings\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Company Connections\",\"col\":4}}]",
+ "content": "[{\"id\": \"account_settings\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Company Connections\", \"col\": 4}}, {\"id\": \"activity0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Activity\", \"col\": 4}}, {\"id\": \"activity1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Activity Summary\", \"col\": 4}}]",
  "creation": "2026-12-06 00:00:00.000000",
  "doctype": "Workspace",
  "icon": "setting-gear",
@@ -11,7 +11,17 @@
  "name": "Bevatel",
  "owner": "Administrator",
  "public": 1,
- "roles": [{"role": "System Manager"}],
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Sales Manager"
+  },
+  {
+   "role": "Sales User"
+  }
+ ],
  "shortcuts": [
   {
    "color": "Blue",
@@ -19,6 +29,18 @@
    "label": "Company Connections",
    "link_to": "Bevatel Account",
    "type": "DocType"
+  },
+  {
+   "label": "Bevatel Activity",
+   "link_to": "Bevatel Activity",
+   "type": "DocType",
+   "doc_view": "List"
+  },
+  {
+   "label": "Bevatel Activity Summary",
+   "link_to": "Bevatel Activity Summary",
+   "type": "Report",
+   "doc_view": "List"
   }
  ],
  "title": "Bevatel"

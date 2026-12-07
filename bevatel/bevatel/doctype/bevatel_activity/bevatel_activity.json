@@ -14,7 +14,12 @@
   "agent",
   "phone",
   "talk_time",
-  "opportunity"
+  "opportunity",
+  "conversation_id",
+  "sender_type",
+  "activity_date",
+  "message_text",
+  "lead"
  ],
  "fields": [
   {
@@ -33,7 +38,7 @@
    "read_only": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "options": "Call\nConversation"
+   "options": "Call\nConversation\nMessage"
   },
   {
    "fieldname": "provider_id",
@@ -99,6 +104,40 @@
    "in_list_view": 0,
    "in_standard_filter": 1,
    "options": "Opportunity"
+  },
+  {
+   "fieldname": "conversation_id",
+   "label": "Conversation ID",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sender_type",
+   "label": "Sender Type",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "activity_date",
+   "label": "Activity Date",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "message_text",
+   "label": "Message Text",
+   "fieldtype": "Long Text",
+   "read_only": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "lead",
+   "label": "Lead",
+   "fieldtype": "Link",
+   "options": "Lead"
   }
  ],
  "permissions": [
@@ -119,6 +158,11 @@
    "read": 1,
    "report": 1,
    "write": 0
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1
   }
  ],
  "sort_field": "modified",

@@ -25,3 +25,21 @@ The report returned HTTP 404. Could not reach the channels endpoint to compare.,
 The report returned HTTP 404 and channels returned HTTP {0}.,رجع تقرير المحادثات برمز HTTP 404 ورجعت قائمة القنوات برمز HTTP {0}.
 Channel access verified. The conversation report returned HTTP 404. Ask Bevatel to confirm the report URL and its availability for this workspace.,نجحت قراءة القنوات. رجع تقرير المحادثات برمز HTTP 404. اطلب من بفيتال تأكيد رابط التقرير وإتاحته لمساحة العمل هذه.
 The report returned HTTP 404. Channels returned HTTP 200 with an unexpected response.,رجع تقرير المحادثات برمز HTTP 404 ورجعت القنوات برمز HTTP 200 بصيغة غير متوقعة.
+Automatically Import Calls,استيراد المكالمات تلقائياً
+Automatically Import Chat History,استيراد سجل المحادثات تلقائياً
+Import Calls Starting On,بدء استيراد المكالمات من تاريخ
+Sync Now,مزامنة الآن
+Sync queued,تمت جدولة المزامنة
+Save this account before syncing.,احفظ الحساب قبل المزامنة.
+Import Activity Page,استيراد صفحة أنشطة
+Save this account before importing.,احفظ الحساب قبل الاستيراد.
+Activity Type,نوع النشاط
+From Date,من تاريخ
+To Date,إلى تاريخ
+Page,الصفحة
+Processed {0} rows.,تمت معالجة {0} سجل.
+Bevatel Activity Summary,ملخص أنشطة بفيتال
+Bevatel Activity,نشاط بفيتال
+Message Text,نص الرسالة
+Provider Agent,موظف بفيتال
+Provider Status,الحالة في بفيتال

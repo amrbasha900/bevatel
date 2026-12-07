@@ -4,7 +4,18 @@
  "creation": "2026-12-06 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
- "field_order": ["company", "enabled", "credentials_section", "workspace_id", "api_token"],
+ "field_order": [
+  "company",
+  "enabled",
+  "credentials_section",
+  "workspace_id",
+  "api_token",
+  "sync_calls",
+  "sync_from",
+  "sync_chat",
+  "calls_cursor",
+  "chat_cursor"
+ ],
  "fields": [
   {
    "fieldname": "company",
@@ -48,6 +59,37 @@
    "length": 4096,
    "no_copy": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "sync_calls",
+   "label": "Automatically Import Calls",
+   "fieldtype": "Check"
+  },
+  {
+   "fieldname": "sync_from",
+   "label": "Import Calls Starting On",
+   "fieldtype": "Date"
+  },
+  {
+   "fieldname": "sync_chat",
+   "label": "Automatically Import Chat History",
+   "fieldtype": "Check"
+  },
+  {
+   "fieldname": "calls_cursor",
+   "label": "Call Sync Cursor",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "chat_cursor",
+   "label": "Chat Sync Cursor",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "index_web_pages_for_search": 0,

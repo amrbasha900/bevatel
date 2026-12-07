@@ -24,6 +24,16 @@ class BevatelAccount(Document):
 		elif self.api_token and not all("!" <= char <= "~" for char in self.api_token):
 			frappe.throw(_("Enter the token without spaces or the Bearer prefix."))
 
+	def before_save(self):
+		if self.is_new():
+			self.calls_cursor = self.chat_cursor = None
+			return
+		previous = frappe.db.get_value(self.doctype, self.name,
+			["workspace_id", "sync_from", "calls_cursor", "chat_cursor"], as_dict=True, for_update=True)
+		self.chat_cursor = previous.chat_cursor if previous.workspace_id == self.workspace_id else None
+		same_start = str(previous.sync_from or "") == str(self.sync_from or "")
+		self.calls_cursor = previous.calls_cursor if previous.workspace_id == self.workspace_id and same_start else None
+
 
 @frappe.whitelist(methods=["POST"])
 def test_connection(account: str, show_diagnostics: bool = False):

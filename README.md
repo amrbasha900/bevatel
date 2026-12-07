@@ -41,3 +41,23 @@ Pre-commit is configured to use the following tools for checking and formatting 
 ### License
 
 mit
+
+### ERPNext CRM reporting
+
+In Bevatel Account configure a dedicated workspace and API token per company.
+Enable automatic calls, chat, or both and save. Choose a UTC start date for call
+backfill before enabling it. Sync Now starts the enabled streams, and the Frappe
+scheduler queues each stream every 15 minutes. Long workers must be running.
+Each job processes up to 30 pages or contact-history steps. Progress commits
+after each successful step. Failed jobs appear in Error Log and retry from the
+last saved step on the next scheduled run.
+
+Chat scans contacts, their conversations and message pages. It repeats the scan
+after reaching the end to pick up changes. The conversation report endpoint is
+only used by the separate manual report-page importer and connection diagnostic.
+Allow Company User Permissions for the intended sales users. Verify access with
+a restricted sales account before enabling imports. System Managers can review
+message text and link an activity to a Lead or Opportunity of the same company.
+Sales users can open Bevatel Activity Summary to group imported records by company,
+type, agent and status. Date filters use the provider activity date. Blank provider
+fields stay blank. Counts cover records imported so far.

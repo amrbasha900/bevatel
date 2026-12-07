@@ -30,36 +30,69 @@ def import_page(account: str, kind: str, start: str, end: str, page: int = 1):
     first, last = getdate(start), getdate(end)
     if not start or not end or not timedelta(0) <= last - first <= timedelta(days=30):
         frappe.throw(frappe._("Select a period of up to 31 days."))
-    headers = {"Authorization": "Bearer " + doc.get_password("api_token"), "Accept": "application/json",
-               "x-workspace-id": doc.workspace_id}
-    options = dict(headers=headers, timeout=(5, 25), allow_redirects=False)
+    rows = report_rows(doc, kind, first, last, page)
+    store_rows(doc, kind, first, rows)
+    return len(rows)
+
+
+def request(doc, method, path, **kwargs):
+    headers = {"Authorization": "Bearer " + doc.get_password("api_token"),
+               "Accept": "application/json", "x-workspace-id": doc.workspace_id}
     try:
-        if kind == "Call":
-            response = requests.get(API_ROOT + "/reports/calls", params={
-                "from_date": first.strftime("%d-%m-%Y"), "to_date": last.strftime("%d-%m-%Y"), "page": page
-            }, **options)
-        else:
-            response = requests.post(API_ROOT + "/business-chat/reports/conversations/list", json={
-                "startDate": first.isoformat() + "T00:00:00.000Z", "endDate": last.isoformat() + "T23:59:59.999Z",
-                "page": page, "limit": 50
-            }, **options)
+        response = requests.request(method, API_ROOT + path, headers=headers,
+                                    timeout=(5, 25), allow_redirects=False, **kwargs)
     except requests.RequestException:
         frappe.throw(frappe._("Could not reach Bevatel. Retry this page."))
     if response.status_code != 200:
         frappe.throw(frappe._("Bevatel returned HTTP {0}.").format(response.status_code))
-    try:
-        rows = rows_from_response(response.json(), kind)
-    except ValueError:
-        frappe.throw(frappe._("Unrecognized response format. This page was not imported."))
+    body = response.json()
+    if not isinstance(body, dict) or body.get("success_code") not in SUCCESS_CODES or "error_code" in body:
+        frappe.throw(frappe._("Unexpected Bevatel response."))
+    return body
+
+
+def report_rows(doc, kind, first, last, page):
+    if kind == "Call":
+        body = call_report(doc, first, last, page)
+    else:
+        body = request(doc, "POST", "/business-chat/reports/conversations/list", json={
+            "startDate": first.isoformat() + "T00:00:00.000Z", "endDate": last.isoformat() + "T23:59:59.999Z",
+            "page": page, "limit": 50})
+    return rows_from_response(body, kind)
+
+
+def call_report(doc, first, last, page):
+    return request(doc, "GET", "/reports/calls", params={
+        "from_date": first.strftime("%d-%m-%Y"), "to_date": last.strftime("%d-%m-%Y"),
+        "page": page, "per_page": 50})
+
+
+def has_next(body, page, rows):
+    last_page = (body.get("meta") or {}).get("last_page")
+    if last_page is not None:
+        return page < int(last_page)
+    return len(rows) == 50
+
+
+def store_rows(doc, kind, first, rows, conversation=None, phone=None):
+    account = doc.name
     frappe.db.get_value("Bevatel Account", account, "name", for_update=True)
     for row in rows:
-        external = row.get("id", row.get("conversationId")) if isinstance(row, dict) else None
+        external = row.get("id", row.get("_id", row.get("conversationId") if kind == "Conversation" else None)) if isinstance(row, dict) else None
         if not isinstance(external, (str, int)) or not str(external).strip():
             frappe.throw(frappe._("A row has no stable provider ID. This page was not imported."))
         key = hashlib.sha256(f"{account}/{doc.workspace_id}/{kind}/{external}".encode()).hexdigest()
         values = dict(provider_time=row.get("date") or row.get("created_at") or row.get("createdAt"),
                       status=row.get("event") or row.get("status"), agent=row.get("agent_number") or row.get("agent"),
-                      phone=row.get("number"), talk_time=row.get("talk_time"))
+                      phone=row.get("number") or phone, talk_time=row.get("talk_time"),
+                      conversation_id=conversation, sender_type=row.get("sender_type"),
+                      message_text=row.get("content") if kind == "Message" else None)
+        timestamp = values["provider_time"]
+        if timestamp:
+            try:
+                values["activity_date"] = getdate(timestamp).isoformat()
+            except (ValueError, TypeError):
+                pass
         values = {k: str(v) for k, v in values.items() if isinstance(v, (int, str))}
         if frappe.db.exists("Bevatel Activity", key):
             if values:
