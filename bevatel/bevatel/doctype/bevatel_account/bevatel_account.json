@@ -97,7 +97,7 @@
    "label": "Recording Webhook Secret",
    "fieldtype": "Password",
    "no_copy": 1,
-   "description": "Use a unique random secret for this workspace. Configure the same value in the X-Bevatel-Webhook-Secret header."
+   "description": "Use a unique random secret for this workspace. Configure the same value in the BevatelWebhookSecret header."
   }
  ],
  "index_web_pages_for_search": 0,

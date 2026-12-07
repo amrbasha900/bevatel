@@ -27,7 +27,8 @@ def call_ended():
     account = frappe.db.get_value("Bevatel Account", {"workspace_id": body["workspace_id"], "enabled": 1})
     doc = frappe.get_doc("Bevatel Account", account) if account else None
     secret = doc.get_password("recording_webhook_secret", raise_exception=False) if doc else None
-    supplied = frappe.get_request_header("X-Bevatel-Webhook-Secret") or ""
+    supplied = (frappe.get_request_header("BevatelWebhookSecret")
+                or frappe.get_request_header("X-Bevatel-Webhook-Secret") or "")
     if not secret or not hmac.compare_digest(secret.encode(), supplied.encode()):
         raise frappe.PermissionError
     row = body.get("data")
