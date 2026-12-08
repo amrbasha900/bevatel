@@ -14,12 +14,20 @@ def event_time(value):
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-def receive(workspace: str):
+def receive(workspace: str | None = None):
+    query_workspace = frappe.request.args.get("workspace")
+    if workspace and query_workspace and query_workspace != workspace:
+        raise frappe.PermissionError
+    workspace = query_workspace or workspace
+    if not workspace:
+        frappe.throw(frappe._("Add the workspace parameter to the chat webhook URL."))
     name = frappe.db.get_value("Bevatel Account", {"workspace_id": workspace, "enabled": 1})
     account = frappe.get_doc("Bevatel Account", name) if name else None
     secret = account.get_password("recording_webhook_secret", raise_exception=False) if account else None
     header = frappe.get_request_header("BevatelWebhookSecret") or ""
-    if not secret or not hmac.compare_digest(secret.encode(), header.encode()):
+    authorized = bool(secret) and hmac.compare_digest(secret.encode(), header.encode())
+    del secret, header
+    if not authorized:
         raise frappe.PermissionError
     body = frappe.request.get_json()
     event = body.get("event") if isinstance(body, dict) else None

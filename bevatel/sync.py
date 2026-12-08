@@ -37,14 +37,20 @@ def import_page(account: str, kind: str, start: str, end: str, page: int = 1):
     return len(rows)
 
 
-def request(doc, method, path, **kwargs):
+def request(doc, method, path, allow_not_found=False, **kwargs):
     headers = {"Authorization": "Bearer " + doc.get_password("api_token"),
                "Accept": "application/json", "x-workspace-id": doc.workspace_id}
     try:
         response = requests.request(method, API_ROOT + path, headers=headers,
                                     timeout=(5, 25), allow_redirects=False, **kwargs)
     except requests.RequestException:
+        response = None
+    finally:
+        headers.clear()
+    if response is None:
         frappe.throw(frappe._("Could not reach Bevatel. Retry this page."))
+    if allow_not_found and response.status_code == 404:
+        return None
     if response.status_code != 200:
         frappe.throw(frappe._("Bevatel returned HTTP {0}.").format(response.status_code))
     body = response.json()

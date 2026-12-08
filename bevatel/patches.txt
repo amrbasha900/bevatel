@@ -6,3 +6,4 @@
 # Patches added in this section will be executed after doctypes are migrated
 bevatel.patches.link_messages_and_archive_calls
 bevatel.patches.split_crm_records
+bevatel.patches.reload_bevatel_workspace
