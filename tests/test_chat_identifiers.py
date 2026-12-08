@@ -26,3 +26,26 @@ class ChatIdentifiers(TestCase):
             for body in ({"id": "message-only"}, {"id": "msg", "conversation": {"id": 2}, "conversationId": 3}):
                 with self.assertRaises(ValueError):
                     event_records("message_created", body)
+
+    def test_template_webhook(self):
+        from unittest.mock import Mock
+        from bevatel import chat_events
+        payload = {"workspace_id": "w", "event_type": "message.created", "event_id": "delivery",
+                   "data": {"workspace_id": "w", "event": "message.created", "conversation_id": "c",
+                            "contact": {"id": "person", "phone": "test-phone"},
+                            "channel": {"id": "channel", "name": "Sales"},
+                            "content": {"id": "m", "value": "hello\nworld", "message_type": "WhatsappTemplate"},
+                            "timestamp": "2026-12-08T09:25:24.188Z", "sender_type": "agent",
+                            "action_user": {"username": "Test Agent"}}}
+        with patch.object(chat_events, "frappe") as f, patch.object(chat_events, "store_rows") as save:
+            f.request.args = {"workspace": "w"}
+            f.request.get_json.return_value = payload
+            f.get_doc.return_value.get_password.return_value = f.get_request_header.return_value = "fixture"
+            for delivery in ("first", "retry"):
+                payload["event_id"] = delivery
+                self.assertTrue(chat_events.receive()["received"])
+                record = save.call_args.args[3][0]
+                self.assertEqual((record["id"], record["content"]), ("m", "hello\nworld"))
+                self.assertEqual((record["sender_name"], record["sender_type"]), ("Test Agent", "agent"))
+                self.assertEqual(record["created_at"], payload["data"]["timestamp"])
+                self.assertEqual(save.call_args.kwargs, dict(conversation="c", phone="test-phone", contact_id="person"))

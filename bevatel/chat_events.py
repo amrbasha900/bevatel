@@ -34,21 +34,29 @@ def receive(workspace: str | None = None):
     if isinstance(envelope, dict) and envelope.get("workspace_id") not in (None, workspace):
         raise frappe.PermissionError
     event, body = parse_chat_event(envelope)
+    if body.get("workspace_id") not in (None, workspace):
+        raise frappe.PermissionError
     if event == "webwidget_triggered":
         return {"received": True, "ignored": event}
     is_message = event.startswith("message_")
-    chat, body = event_records(event, body)
-    parent = {"id": chat["id"], "status": chat.get("status"), "channel": chat.get("channel"),
+    chat, message_body = event_records(event, body)
+    channel = chat.get("channel") or body.get("channel")
+    if isinstance(channel, dict):
+        channel = channel.get("name") or channel.get("id")
+    parent = {"id": chat["id"], "status": chat.get("status"), "channel": channel,
               "created_at": event_time(chat.get("created_at"))}
-    contact = (chat.get("meta") or {}).get("sender") or {}
+    contact = (chat.get("meta") or {}).get("sender") or body.get("contact") or {}
     phone = contact.get("phone_number") or contact.get("phone")
     store_rows(account, "Conversation", today(), [parent], phone=phone, contact_id=contact.get("id"))
     if is_message:
-        sender = body.get("sender") or {}
+        body = message_body
+        sender = body.get("sender") or body.get("action_user") or {}
         message = dict(campaign_id=body.get("campaign_id") or body.get("broadcastId"), id=body.get("id"), content=body.get("content"), status=body.get("status"),
-                       created_at=event_time(body.get("created_at")), sender_type=sender.get("type"),
-                       sender_name=sender.get("name"))
-        store_rows(account, "Message", today(), [message], conversation=str(chat["id"]))
+                       created_at=event_time(body.get("created_at") or body.get("timestamp")),
+                       sender_type=body.get("sender_type") or sender.get("type"),
+                       sender_name=sender.get("name") or sender.get("username"), channel=channel)
+        store_rows(account, "Message", today(), [message], conversation=str(chat["id"]),
+                   phone=phone, contact_id=contact.get("id"))
     return {"received": True}
 
 def parse_chat_event(envelope):
@@ -96,6 +104,10 @@ def event_records(event, body):
     if is_message:
         mid = next((identifier(entity.get(k)) for k in ("id", "_id", "message_id", "messageId")
                     if identifier(entity.get(k))), None)
+        content = entity.get("content")
+        if isinstance(content, dict):
+            mid = identifier(content.get("id")) or mid
+            message = dict(message, content=content.get("value"))
         if mid is None:
             frappe.throw(frappe._("Missing message ID for {0}.").format(event))
         message = dict(message, id=mid)
