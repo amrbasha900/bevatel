@@ -17,6 +17,10 @@ class RecordingDownloadError(ValueError):
     """A diagnostic that is safe to display without the signed URL."""
 
 
+class RecordingTimeout(RecordingDownloadError):
+    pass
+
+
 def read_audio(response, limit):
     if response.status not in (200, 206):
         raise RecordingDownloadError(f"Bevatel returned HTTP {response.status} for the recording.")
@@ -49,7 +53,7 @@ def read_audio(response, limit):
     return audio_format(content), content
 
 
-def fetch_audio(url, limit):
+def fetch_audio(url, limit, connect_timeout=10, read_timeout=45):
     for _ in range(4):
         if not recording_url(url):
             raise RecordingDownloadError("Invalid recording address.")
@@ -67,24 +71,34 @@ def fetch_audio(url, limit):
         if target.query:
             path += "?" + target.query
         failure = "Could not connect to the recording host."
+        failure_type = RecordingDownloadError
         for ip in ips:
+            failure_type = RecordingDownloadError
+            phase = "waiting for response headers"
             pool = urllib3.HTTPSConnectionPool(str(ip), port=443, server_hostname=target.hostname,
                                                assert_hostname=target.hostname, cert_reqs="CERT_REQUIRED")
             try:
                 response = pool.urlopen("GET", path, headers={"Host": target.hostname,
                     "Accept": "audio/*, application/octet-stream, */*", "Accept-Encoding": "identity"},
-                    timeout=urllib3.Timeout(connect=5, read=25), preload_content=False, retries=False, redirect=False)
+                    timeout=urllib3.Timeout(connect=connect_timeout, read=read_timeout), preload_content=False, retries=False, redirect=False)
                 try:
                     if response.status in (301, 302, 303, 307, 308) and response.headers.get("Location"):
                         url = urljoin(url, response.headers["Location"])
                         break
+                    phase = "reading the response body"
                     return read_audio(response, limit)
                 finally:
                     response.close()
             except (urllib3.exceptions.SSLError, ssl.SSLError):
                 failure = "TLS verification or handshake failed for the recording host."
-            except urllib3.exceptions.TimeoutError:
-                failure = "The server timed out connecting to or reading the recording."
+            except urllib3.exceptions.NewConnectionError:
+                failure = f"Could not establish a connection to {target.hostname}:443 (IPv{ip.version})."
+            except urllib3.exceptions.ConnectTimeoutError:
+                failure_type = RecordingTimeout
+                failure = f"Connection to {target.hostname}:443 timed out after {connect_timeout}s (IPv{ip.version})."
+            except (urllib3.exceptions.ReadTimeoutError, socket.timeout):
+                failure_type = RecordingTimeout
+                failure = f"Timeout {phase} from {target.hostname} ({read_timeout}s, IPv{ip.version})."
             except (gzip.BadGzipFile, EOFError):
                 raise RecordingDownloadError("Bevatel returned an invalid compressed recording.") from None
             except (urllib3.exceptions.HTTPError, OSError):
@@ -92,7 +106,7 @@ def fetch_audio(url, limit):
             finally:
                 pool.close()
         else:
-            raise RecordingDownloadError(failure)
+            raise failure_type(failure)
     raise RecordingDownloadError("Too many recording redirects.")
 
 
@@ -117,14 +131,14 @@ def queue_recording(name):
                    job_id="bevatel-audio-" + name, deduplicate=True, enqueue_after_commit=True)
 
 
-def archive(name_of_activity):
+def archive(name_of_activity, retry_timeout=True):
     doc = frappe.db.get_value("Bevatel Activity", name_of_activity,
                               ["recording_url", "recording_file", "kind"], as_dict=True)
     if not doc or doc.kind != "Call" or not doc.recording_url or doc.recording_file:
         return doc.recording_file if doc else None
     # Keep signed URLs and audio bytes out of Frappe's traceback-with-variables.
     try:
-        return download_and_attach(name_of_activity, doc.recording_url)
+        return download_and_attach(name_of_activity, doc.recording_url, retry_timeout)
     except RecordingDownloadError as exc:
         reason = str(exc)
     except Exception as exc:
@@ -133,8 +147,14 @@ def archive(name_of_activity):
     raise RecordingDownloadError(reason) from None
 
 
-def download_and_attach(activity, url):
-    ext, content = fetch_audio(url, get_max_file_size())
+def download_and_attach(activity, url, retry_timeout=True):
+    limit = get_max_file_size()
+    try:
+        ext, content = fetch_audio(url, limit)
+    except RecordingTimeout:
+        if not retry_timeout:
+            raise
+        ext, content = fetch_audio(url, limit, connect_timeout=20, read_timeout=90)
     current = frappe.db.get_value("Bevatel Activity", activity, ["recording_file", "recording_url"],
                                   as_dict=True, for_update=True)
     if not current or current.recording_url != url:
@@ -152,7 +172,7 @@ def save_recording(activity: str):
     frappe.only_for("System Manager")
     frappe.get_doc("Bevatel Activity", activity).check_permission("write")
     try:
-        file_url = archive(activity)
+        file_url = archive(activity, retry_timeout=False)
     except RecordingDownloadError as exc:
         frappe.throw(str(exc))
     if not file_url:

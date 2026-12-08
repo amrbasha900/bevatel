@@ -38,6 +38,27 @@ class RecordingTests(unittest.TestCase):
             self.assertEqual(audio.fetch_audio("https://example.test/file", 512), ("wav", WAVE))
             self.assertEqual(pools.call_count, 2)
 
+    def test_timeout_phase(self):
+        with patch.object(audio.socket, "getaddrinfo", return_value=[(0, 0, 0, "", ("8.8.8.8", 443))]), \
+                patch.object(audio.urllib3, "HTTPSConnectionPool") as pools:
+            read_timeout = urllib3.exceptions.ReadTimeoutError(None, None, "timeout")
+            body = response()
+            for where, error in (("Connection to", urllib3.exceptions.ConnectTimeoutError()),
+                                 ("response headers", read_timeout), ("response body", None)):
+                pools.return_value.urlopen.side_effect = error
+                pools.return_value.urlopen.return_value = body
+                with patch.object(body, "read", side_effect=read_timeout), self.assertRaisesRegex(
+                        audio.RecordingTimeout, where):
+                    audio.fetch_audio("https://example.test/file", 512)
+
+    def test_only_worker_retries_timeout(self):
+        for retry in (True, False):
+            with patch.object(audio, "fetch_audio", side_effect=audio.RecordingTimeout("timeout")) as fetch, \
+                    patch.object(audio, "get_max_file_size", return_value=512):
+                with self.assertRaises(audio.RecordingTimeout):
+                    audio.download_and_attach("key", "https://example.test/file", retry)
+                self.assertEqual(fetch.call_count, 2 if retry else 1)
+
     def test_archive_saves_private_file_once(self):
         doc = SimpleNamespace(kind="Call", recording_url="https://example.test/file", recording_file=None)
         with patch.object(audio, "frappe") as framework, patch.object(audio, "fetch_audio", return_value=("wav", WAVE)), \
