@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 import hmac
+import re
 
 import frappe
 from frappe.utils import today
@@ -29,11 +30,12 @@ def receive(workspace: str | None = None):
     del secret, header
     if not authorized:
         raise frappe.PermissionError
-    body = frappe.request.get_json()
-    event = body.get("event") if isinstance(body, dict) else None
-    if event not in ("message_created", "message_updated", "conversation_created",
-                     "conversation_updated", "conversation_status_changed"):
-        frappe.throw(frappe._("Unsupported chat event."))
+    envelope = frappe.request.get_json()
+    if isinstance(envelope, dict) and envelope.get("workspace_id") not in (None, workspace):
+        raise frappe.PermissionError
+    event, body = parse_chat_event(envelope)
+    if event == "webwidget_triggered":
+        return {"received": True, "ignored": event}
     is_message = event.startswith("message_")
     chat = body.get("conversation") if is_message else body
     if not isinstance(chat, dict) or not chat.get("id"):
@@ -50,3 +52,24 @@ def receive(workspace: str | None = None):
                        sender_name=sender.get("name"))
         store_rows(account, "Message", today(), [message], conversation=str(chat["id"]))
     return {"received": True}
+
+def parse_chat_event(envelope):
+    if not isinstance(envelope, dict):
+        frappe.throw(frappe._("Expected a JSON object from Bevatel Business Chat."))
+    name = envelope.get("event") or envelope.get("event_type")
+    if not isinstance(name, str) or not name.strip():
+        frappe.throw(frappe._("Missing chat event name. Check event or event_type in the webhook request."))
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9 _.:-]{0,63}", name):
+        frappe.throw(frappe._("Invalid chat event name."))
+    event = re.sub(r"(?<=[a-z])(?=[A-Z])", "_", name.strip())
+    event = re.sub(r"[ .:-]+", "_", event).lower()
+    if event.startswith("call_") or envelope.get("service") == "call-center":
+        frappe.throw(frappe._("Call Center event sent to Business Chat. Configure Call Ended on bevatel.recordings.call_ended."))
+    if event not in {"message_created", "message_updated", "conversation_created",
+                     "conversation_updated", "conversation_status_changed", "webwidget_triggered"}:
+        frappe.throw(frappe._("Unsupported Business Chat event: {0}.").format(event))
+    # Preserve flat chat payloads even when they include extra data.
+    payload = envelope
+    if "id" not in envelope and "conversation" not in envelope and isinstance(envelope.get("data"), dict):
+        payload = envelope["data"]
+    return event, payload
