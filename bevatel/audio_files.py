@@ -1,5 +1,8 @@
 """Archive provider audio under the permissions of its Bevatel Activity."""
+import gzip
 import ipaddress
+import re
+import ssl
 import socket
 from urllib.parse import urljoin, urlsplit
 
@@ -10,46 +13,91 @@ from frappe.utils.file_manager import get_max_file_size, save_file
 from bevatel.recordings import recording_url
 
 
+class RecordingDownloadError(ValueError):
+    """A diagnostic that is safe to display without the signed URL."""
+
+
+def read_audio(response, limit):
+    if response.status not in (200, 206):
+        raise RecordingDownloadError(f"Bevatel returned HTTP {response.status} for the recording.")
+    expected = None
+    if response.status == 206:
+        match = re.fullmatch(r"bytes 0-(\d+)/(\d+)", response.headers.get("Content-Range", ""))
+        if not match or int(match[1]) + 1 != int(match[2]):
+            raise RecordingDownloadError("Bevatel returned only part of the recording (HTTP 206).")
+        expected = int(match[2])
+    encoding = response.headers.get("Content-Encoding", "identity").lower()
+    if encoding in ("", "identity"):
+        length = response.headers.get("Content-Length", "")
+        if length.isdecimal():
+            expected = int(length) if expected is None else expected
+        if expected is not None and expected > limit:
+            raise RecordingDownloadError(f"Recording exceeds the site's {limit:,}-byte file limit.")
+        content = response.read(limit + 1, decode_content=False)
+    elif encoding == "gzip" and response.status == 200:
+        response.decode_content = False
+        with gzip.GzipFile(fileobj=response) as stream:
+            content = stream.read(limit + 1)
+    else:
+        raise RecordingDownloadError("Unsupported HTTP content encoding on the recording.")
+    if len(content) > limit:
+        raise RecordingDownloadError(f"Recording exceeds the site's {limit:,}-byte file limit.")
+    if expected is not None and len(content) != expected:
+        raise RecordingDownloadError("The recording download was incomplete.")
+    if not content:
+        raise RecordingDownloadError("Bevatel returned an empty recording.")
+    return audio_format(content), content
+
+
 def fetch_audio(url, limit):
     for _ in range(4):
         if not recording_url(url):
-            raise ValueError("Invalid recording address")
+            raise RecordingDownloadError("Invalid recording address.")
         target = urlsplit(url)
         if target.port not in (None, 443):
-            raise ValueError("Unsupported recording port")
-        addresses = socket.getaddrinfo(target.hostname, 443, type=socket.SOCK_STREAM)
-        ips = [ipaddress.ip_address(entry[4][0]) for entry in addresses]
-        if not ips or any(not ip.is_global or ip.is_multicast for ip in ips):
-            raise ValueError("Invalid recording host")
-        # Pin the verified address while validating TLS for the original host.
-        pool = urllib3.HTTPSConnectionPool(str(ips[0]), port=443, server_hostname=target.hostname,
-                                           assert_hostname=target.hostname, cert_reqs="CERT_REQUIRED")
+            raise RecordingDownloadError("Unsupported recording port.")
         try:
-            path = target.path or "/"
-            if target.query:
-                path += "?" + target.query
-            response = pool.urlopen("GET", path, headers={"Host": target.hostname},
-                                    timeout=urllib3.Timeout(connect=5, read=25),
-                                    preload_content=False, retries=False, redirect=False)
+            addresses = socket.getaddrinfo(target.hostname, 443, type=socket.SOCK_STREAM)
+        except socket.gaierror:
+            raise RecordingDownloadError("DNS could not resolve the recording host.") from None
+        ips = list(dict.fromkeys(ipaddress.ip_address(entry[4][0]) for entry in addresses))
+        if not ips or any(not ip.is_global or ip.is_multicast for ip in ips):
+            raise RecordingDownloadError("Recording host did not resolve to public addresses.")
+        path = target.path or "/"
+        if target.query:
+            path += "?" + target.query
+        failure = "Could not connect to the recording host."
+        for ip in ips:
+            pool = urllib3.HTTPSConnectionPool(str(ip), port=443, server_hostname=target.hostname,
+                                               assert_hostname=target.hostname, cert_reqs="CERT_REQUIRED")
             try:
-                if response.status in (301, 302, 303, 307, 308) and response.headers.get("Location"):
-                    url = urljoin(url, response.headers["Location"])
-                    continue
-                if response.status != 200:
-                    raise ValueError("Recording HTTP error")
-                content = response.read(limit + 1, decode_content=False)
-                if len(content) > limit:
-                    raise ValueError("Recording exceeds site file size limit")
-                return audio_format(content), content
+                response = pool.urlopen("GET", path, headers={"Host": target.hostname,
+                    "Accept": "audio/*, application/octet-stream, */*", "Accept-Encoding": "identity"},
+                    timeout=urllib3.Timeout(connect=5, read=25), preload_content=False, retries=False, redirect=False)
+                try:
+                    if response.status in (301, 302, 303, 307, 308) and response.headers.get("Location"):
+                        url = urljoin(url, response.headers["Location"])
+                        break
+                    return read_audio(response, limit)
+                finally:
+                    response.close()
+            except (urllib3.exceptions.SSLError, ssl.SSLError):
+                failure = "TLS verification or handshake failed for the recording host."
+            except urllib3.exceptions.TimeoutError:
+                failure = "The server timed out connecting to or reading the recording."
+            except (gzip.BadGzipFile, EOFError):
+                raise RecordingDownloadError("Bevatel returned an invalid compressed recording.") from None
+            except (urllib3.exceptions.HTTPError, OSError):
+                failure = "The connection to the recording host failed or was interrupted."
             finally:
-                response.close()
-        finally:
-            pool.close()
-    raise ValueError("Too many recording redirects")
+                pool.close()
+        else:
+            raise RecordingDownloadError(failure)
+    raise RecordingDownloadError("Too many recording redirects.")
 
 
 def audio_format(content):
-    if content.startswith(b"RIFF") and content[8:12] == b"WAVE":
+    if content.startswith((b"RIFF", b"RF64", b"RIFX")) and content[8:12] == b"WAVE":
         return "wav"
     if content.startswith(b"ID3") or (len(content) > 1 and content[0] == 255 and content[1] & 224 == 224):
         return "mp3"
@@ -59,7 +107,9 @@ def audio_format(content):
         return "m4a"
     if content.startswith(b"fLaC"):
         return "flac"
-    raise ValueError("Unrecognized recording format")
+    if content.lstrip().lower().startswith((b"<!doctype html", b"<html")):
+        raise RecordingDownloadError("Bevatel returned an HTML page instead of audio.")
+    raise RecordingDownloadError("The downloaded file has an unrecognized audio format.")
 
 
 def queue_recording(name):
@@ -71,17 +121,43 @@ def archive(name_of_activity):
     doc = frappe.db.get_value("Bevatel Activity", name_of_activity,
                               ["recording_url", "recording_file", "kind"], as_dict=True)
     if not doc or doc.kind != "Call" or not doc.recording_url or doc.recording_file:
-        return
+        return doc.recording_file if doc else None
+    # Keep signed URLs and audio bytes out of Frappe's traceback-with-variables.
     try:
-        ext, content = fetch_audio(doc.recording_url, get_max_file_size())
-    except Exception:
-        raise ValueError("Recording download failed. Check link expiry, format and site file size limit.") from None
-    current = frappe.db.get_value("Bevatel Activity", name_of_activity, ["recording_file", "recording_url"],
+        return download_and_attach(name_of_activity, doc.recording_url)
+    except RecordingDownloadError as exc:
+        reason = str(exc)
+    except Exception as exc:
+        reason = f"Recording archive failed ({type(exc).__name__})."
+    del doc
+    raise RecordingDownloadError(reason) from None
+
+
+def download_and_attach(activity, url):
+    ext, content = fetch_audio(url, get_max_file_size())
+    current = frappe.db.get_value("Bevatel Activity", activity, ["recording_file", "recording_url"],
                                   as_dict=True, for_update=True)
-    if current and not current.recording_file and current.recording_url == doc.recording_url:
-        file = save_file(f"call-{name_of_activity}.{ext}", content, "Bevatel Activity",
-                         name_of_activity, is_private=1, df="recording_file")
-        frappe.db.set_value("Bevatel Activity", name_of_activity, "recording_file", file.file_url)
+    if not current or current.recording_url != url:
+        return None
+    if current.recording_file:
+        return current.recording_file
+    file = save_file(f"call-{activity}.{ext}", content, "Bevatel Activity",
+                     activity, is_private=1, df="recording_file")
+    frappe.db.set_value("Bevatel Activity", activity, "recording_file", file.file_url)
+    return file.file_url
+
+
+@frappe.whitelist(methods=["POST"])
+def save_recording(activity: str):
+    frappe.only_for("System Manager")
+    frappe.get_doc("Bevatel Activity", activity).check_permission("write")
+    try:
+        file_url = archive(activity)
+    except RecordingDownloadError as exc:
+        frappe.throw(str(exc))
+    if not file_url:
+        frappe.throw(frappe._("The recording link changed or is unavailable. Reload the call and retry."))
+    return file_url
 
 
 @frappe.whitelist(methods=["POST"])

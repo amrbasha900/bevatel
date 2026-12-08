@@ -24,9 +24,21 @@ bevatel.activity_actions = function (frm, source) {
         if (source.kind !== "Call" || !(source.recording_file || source.recording_url)) return;
         if (!source.recording_file && frappe.user_roles.includes("System Manager")) {
             frm.add_custom_button(__("Save Recording Attachment"), () => frappe.call({
-                method: "bevatel.audio_files.retry", args: {activity: frm.doc.name},
-                callback: () => frappe.show_alert(__("Recording download queued"))
+                method: "bevatel.audio_files.save_recording", args: {activity: source.name},
+                freeze: true, freeze_message: __("Saving recording on the server…"),
+                callback: () => {
+                    frappe.show_alert(__("Recording saved as a private attachment"));
+                    frm.reload_doc();
+                }
             }));
+        }
+        if (source.recording_file && source.recording_file.startsWith("/private/files/")) {
+            frm.add_custom_button(__("Download Saved Recording"), () => {
+                const link = document.createElement("a");
+                link.href = source.recording_file;
+                link.download = "";
+                link.click();
+            });
         }
         let url;
         try { url = new URL(source.recording_file || source.recording_url, window.location.origin); } catch { return; }
