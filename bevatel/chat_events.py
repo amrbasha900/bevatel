@@ -37,9 +37,7 @@ def receive(workspace: str | None = None):
     if event == "webwidget_triggered":
         return {"received": True, "ignored": event}
     is_message = event.startswith("message_")
-    chat = body.get("conversation") if is_message else body
-    if not isinstance(chat, dict) or not chat.get("id"):
-        frappe.throw(frappe._("Missing conversation ID."))
+    chat, body = event_records(event, body)
     parent = {"id": chat["id"], "status": chat.get("status"), "channel": chat.get("channel"),
               "created_at": event_time(chat.get("created_at"))}
     contact = (chat.get("meta") or {}).get("sender") or {}
@@ -68,8 +66,37 @@ def parse_chat_event(envelope):
     if event not in {"message_created", "message_updated", "conversation_created",
                      "conversation_updated", "conversation_status_changed", "webwidget_triggered"}:
         frappe.throw(frappe._("Unsupported Business Chat event: {0}.").format(event))
-    # Preserve flat chat payloads even when they include extra data.
     payload = envelope
-    if "id" not in envelope and "conversation" not in envelope and isinstance(envelope.get("data"), dict):
-        payload = envelope["data"]
+    data = envelope.get("data")
+    if isinstance(data, dict) and (
+        "id" not in envelope or "event_id" in envelope or "event_type" in envelope
+    ) and any(k in data for k in ("message", "conversation", "id", "_id", "conversationId", "conversation_id")):
+        payload = data
     return event, payload
+
+
+def identifier(value):
+    if type(value) in (int, str) and str(value).strip():
+        return str(value).strip()
+    return None
+
+
+def event_records(event, body):
+    is_message = event.startswith("message_")
+    message = body.get("message") if isinstance(body.get("message"), dict) else body
+    entity = message if is_message else body
+    ref = entity.get("conversation") or body.get("conversation")
+    chat = ref if isinstance(ref, dict) else ({} if is_message else body)
+    candidates = [chat.get("id"), chat.get("_id"), identifier(ref), chat.get("conversationId"),
+                  chat.get("conversation_id"), entity.get("conversationId"), entity.get("conversation_id"),
+                  body.get("conversationId"), body.get("conversation_id")]
+    ids = {identifier(v) for v in candidates if identifier(v)}
+    if len(ids) != 1:
+        frappe.throw(frappe._("Missing or conflicting conversation ID for {0}. Check the conversation fields in the request body.").format(event))
+    if is_message:
+        mid = next((identifier(entity.get(k)) for k in ("id", "_id", "message_id", "messageId")
+                    if identifier(entity.get(k))), None)
+        if mid is None:
+            frappe.throw(frappe._("Missing message ID for {0}.").format(event))
+        message = dict(message, id=mid)
+    return dict(chat, id=ids.pop()), message
