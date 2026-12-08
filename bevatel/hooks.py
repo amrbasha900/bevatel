@@ -249,3 +249,5 @@ required_apps = ["erpnext"]
 
 
 scheduler_events = {"cron": {"*/15 * * * *": ["bevatel.tasks.schedule"]}}
+
+fixtures = [{"dt": "Lead Source", "filters": [["name", "in", ["Bevatel conversion", "Bevatel call"]]]}]

@@ -52,24 +52,49 @@ function show_messages(frm) {
         fields: [{fieldtype: "HTML", fieldname: "history"}]
     });
     const history = dialog.fields_dict.history.$wrapper;
+    dialog.show();
+    render_messages(frm, history);
+}
+
+async function render_messages(frm, history, inline = false) {
+    const thread = $("<div>").appendTo(history.empty());
     let offset = 0;
     async function load() {
         const {message: rows} = await frappe.call({
             method: "bevatel.bevatel.doctype.bevatel_activity.bevatel_activity.messages",
-            args: {activity: frm.doc.name, offset}
+            args: {activity: frm.doc.activity || frm.doc.name, offset}
         });
+        if (!thread[0].isConnected) return;
         for (const row of rows) {
-            const section = $("<div>").addClass("py-2 border-bottom").appendTo(history);
-            $("<a>").attr("href", frappe.utils.get_form_link("Bevatel Message", row.name))
-                .text([row.provider_time, row.sender_name, row.sender_type, row.status].filter(Boolean).join(" · ") || __("Message"))
-                .appendTo(section);
-            if (row.message_text) $("<div>").css("white-space", "pre-wrap").text(row.message_text).appendTo(section);
+            const incoming = row.sender_type === "contact";
+            const bubble = $("<div>").addClass("rounded p-2 mb-2")
+                .css({maxWidth: "85%", width: "fit-content", background: incoming ? "var(--subtle-fg)" : "var(--control-bg)",
+                    marginInlineStart: incoming ? 0 : "auto"}).appendTo(thread);
+            $("<a>").addClass("small text-muted").attr("href", frappe.utils.get_form_link("Bevatel Message", row.name))
+                .text([row.sender_name || row.sender_type, row.provider_time, row.status].filter(Boolean).join(" · "))
+                .appendTo(bubble);
+            if (row.message_text) $("<div>").attr("dir", "auto").css("white-space", "pre-wrap")
+                .text(row.message_text).appendTo(bubble);
         }
         offset += rows.length;
-        if (!offset) history.text(__("No messages imported yet."));
+        if (!offset) thread.text(__("No messages imported yet."));
+        if (rows.length === 50 && inline) return load();
         if (rows.length === 50) $("<button>").addClass("btn btn-default").text(__("More"))
-            .one("click", function () { $(this).remove(); load(); }).appendTo(history);
+            .one("click", function () { $(this).remove(); load(); }).appendTo(thread);
     }
-    dialog.show();
-    load();
+    await load();
 }
+
+bevatel.render_conversation = function (frm) {
+    const history = frm.fields_dict.messages_html.$wrapper;
+    render_messages(frm, history, true);
+    if (bevatel.chat_update) frappe.realtime.off("doc_update", bevatel.chat_update);
+    bevatel.chat_update = (event) => {
+        if (cur_frm === frm && event.doctype === frm.doctype && event.name === frm.doc.name
+            && frappe.get_route()[2] === frm.doc.name) {
+            clearTimeout(frm.bevatel_render_timer);
+            frm.bevatel_render_timer = setTimeout(() => render_messages(frm, history, true), 200);
+        }
+    };
+    frappe.realtime.on("doc_update", bevatel.chat_update);
+};

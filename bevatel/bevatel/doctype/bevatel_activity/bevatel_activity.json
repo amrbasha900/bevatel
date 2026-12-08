@@ -25,7 +25,8 @@
   "conversation",
   "channel",
   "contact_id",
-  "sender_name"
+  "sender_name",
+  "provider_json"
  ],
  "fields": [
   {
@@ -188,6 +189,14 @@
    "fieldtype": "Data",
    "read_only": 1,
    "depends_on": "eval:doc.sender_name"
+  },
+  {
+   "fieldname": "provider_json",
+   "label": "Bevatel JSON",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "permlevel": 1
   }
  ],
  "permissions": [
@@ -216,5 +225,6 @@
   }
  ],
  "sort_field": "modified",
- "sort_order": "DESC"
+ "sort_order": "DESC",
+ "modified": "2026-12-08 22:30:00.000000"
 }

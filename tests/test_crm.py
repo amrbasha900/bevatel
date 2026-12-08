@@ -33,3 +33,14 @@ class LeadTests(unittest.TestCase):
             self.assertEqual(crm.resolve_lead("A", "0597629699", index), "new")
             self.assertEqual(crm.resolve_lead("A", "966597629699", index), "new")
             framework.get_doc.assert_called_once()
+
+    def test_source_and_profile_only_for_new_lead(self):
+        with patch.object(crm, "frappe") as framework:
+            framework.get_all.return_value = []
+            self.assertIsNone(crm.resolve_lead("A", "0597629699", create=False))
+            framework.get_doc.assert_not_called()
+            crm.resolve_lead("A", "0597629699", source="Bevatel call",
+                             profile={"full_name": "Customer", "email": "customer@example.test"})
+            data = framework.get_doc.call_args.args[0]
+            self.assertEqual((data["source"], data["first_name"], data["email_id"]),
+                             ("Bevatel call", "Customer", "customer@example.test"))

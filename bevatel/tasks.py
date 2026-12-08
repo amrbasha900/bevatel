@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import frappe
 from frappe.utils import getdate
 
-from bevatel.sync import call_report, has_next, request, rows_from_response, store_rows
+from bevatel.sync import call_report, has_next, request, rows_from_response, store_rows, save_history_page
 
 
 def schedule():
@@ -59,6 +59,7 @@ def chat_step(doc, state, today):
         rows = rows_from_response(body, "Message")
         store_rows(doc, "Message", today, rows, conversation=conversation, phone=state.get("phone"),
                    contact_id=state.get("contact_id"))
+        save_history_page(doc, conversation, msg_page, body)
         if has_next(body, msg_page, rows):
             state["message_page"] = msg_page + 1
         else:
@@ -84,6 +85,18 @@ def chat_step(doc, state, today):
             sync_contact(doc, row)
         state.update(page=page + 1, contacts=[{"id": row["id"], "phone": row.get("phone_number") or row.get("phone")} for row in rows])
     return False
+
+
+def fetch_history(account, conversation):
+    from bevatel.crm import scoped_key
+    doc = frappe.get_doc("Bevatel Account", account)
+    if not doc.enabled:
+        return
+    activity = frappe.get_doc("Bevatel Activity", scoped_key(doc, "Conversation", conversation))
+    state = {"conversations": [conversation], "phone": activity.phone, "contact_id": activity.contact_id}
+    while state["conversations"]:
+        chat_step(doc, state, datetime.now(timezone.utc).date())
+        frappe.db.commit()
 
 
 @frappe.whitelist(methods=["POST"])

@@ -15,7 +15,9 @@
   "sync_chat",
   "calls_cursor",
   "chat_cursor",
-  "recording_webhook_secret"
+  "recording_webhook_secret",
+  "create_leads_chat",
+  "create_leads_calls"
  ],
  "fields": [
   {
@@ -98,11 +100,23 @@
    "fieldtype": "Password",
    "no_copy": 1,
    "description": "Use a unique random secret for this workspace. Configure the same value in the BevatelWebhookSecret header."
+  },
+  {
+   "fieldname": "create_leads_chat",
+   "label": "Create Leads from Conversations",
+   "fieldtype": "Check",
+   "default": "1"
+  },
+  {
+   "fieldname": "create_leads_calls",
+   "label": "Create Leads from Calls",
+   "fieldtype": "Check",
+   "default": "1"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-07 00:00:00.000000",
+ "modified": "2026-12-08 22:30:00.000000",
  "modified_by": "Administrator",
  "module": "Bevatel",
  "name": "Bevatel Account",

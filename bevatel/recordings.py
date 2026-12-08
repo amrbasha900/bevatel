@@ -41,5 +41,5 @@ def call_ended():
         if not url:
             frappe.throw(frappe._("Invalid recording URL."))
         event["call_record_url"] = url
-    store_rows(doc, "Call", today(), [event])
+    store_rows(doc, "Call", today(), [dict(row, **event)], raw_payload=body)
     return {"received": True}

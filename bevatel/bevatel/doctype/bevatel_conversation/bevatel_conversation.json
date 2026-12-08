@@ -85,6 +85,34 @@
    "fieldtype": "Link",
    "read_only": 1,
    "options": "Bevatel Campaign"
+  },
+  {
+   "fieldname": "provider_json",
+   "label": "Bevatel JSON",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "messages_html",
+   "label": "Conversation Messages",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "messages_json",
+   "label": "Message History JSON",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "contact",
+   "label": "Contact",
+   "fieldtype": "Link",
+   "options": "Contact",
+   "read_only": 1
   }
  ],
  "field_order": [
@@ -99,7 +127,11 @@
   "status",
   "lead",
   "opportunity",
-  "campaign"
+  "campaign",
+  "messages_html",
+  "provider_json",
+  "messages_json",
+  "contact"
  ],
  "permissions": [
   {
@@ -116,7 +148,13 @@
    "role": "Sales User",
    "read": 1,
    "report": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1
   }
  ],
- "search_fields": "company,provider_id"
+ "search_fields": "company,provider_id",
+ "modified": "2026-12-08 22:30:00.000000"
 }

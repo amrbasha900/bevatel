@@ -32,6 +32,8 @@ def messages(activity: str, offset: int = 0):
         fields.append("message_text")
     return frappe.get_list(doc.doctype, fields=fields,
                            filters={"company": doc.company, "kind": "Message", "conversation": doc.name},
+                           or_filters=[["sender_type", "not in", ["sessionDate", "log"]],
+                                       ["sender_type", "is", "not set"]],
                            order_by="provider_time asc, name asc", start=max(offset, 0), page_length=50)
 
 
@@ -39,7 +41,7 @@ def messages(activity: str, offset: int = 0):
 def refresh_messages(activity: str, page: int = 1):
     import hashlib
     from frappe.utils import today
-    from bevatel.sync import has_next, request, rows_from_response, store_rows
+    from bevatel.sync import has_next, request, rows_from_response, store_rows, save_history_page
 
     frappe.only_for("System Manager")
     doc = frappe.get_doc("Bevatel Activity", activity)
@@ -56,4 +58,5 @@ def refresh_messages(activity: str, page: int = 1):
     rows = rows_from_response(body, "Message")
     store_rows(account, "Message", today(), rows, conversation=doc.provider_id, phone=doc.phone,
                contact_id=doc.contact_id)
+    save_history_page(account, doc.provider_id, page, body)
     return {"count": len(rows), "more": has_next(body, page, rows)}

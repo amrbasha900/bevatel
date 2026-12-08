@@ -38,13 +38,22 @@
    "reqd": 1,
    "set_only_once": 1,
    "options": "Business Chat\nCall Center"
+  },
+  {
+   "fieldname": "provider_json",
+   "label": "Bevatel JSON",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "permlevel": 1
   }
  ],
  "field_order": [
   "company",
   "provider_id",
   "campaign_name",
-  "service"
+  "service",
+  "provider_json"
  ],
  "permissions": [
   {
@@ -63,9 +72,15 @@
    "role": "Sales User",
    "read": 1,
    "report": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1
   }
  ],
  "search_fields": "company,provider_id",
  "title_field": "campaign_name",
- "show_title_field_in_link": 1
+ "show_title_field_in_link": 1,
+ "modified": "2026-12-08 22:30:00.000000"
 }

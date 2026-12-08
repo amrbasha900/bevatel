@@ -1,3 +1,4 @@
+import json
 from urllib.parse import quote
 
 import frappe
@@ -47,7 +48,7 @@ def load_directory(account, directory):
                 sync_contact(doc, row)
             elif kind == "Campaign":
                 external = row["campaign_id"]
-                campaign(doc, external, "Call Center", row.get("name"))
+                campaign(doc, external, "Call Center", row.get("name"), raw=row)
                 for calls in pages(doc, "/campaigns/" + quote(str(external), safe="") + "/calls", "per_page"):
                     for call in calls:
                         call_id = call.get("call_id")
@@ -55,10 +56,11 @@ def load_directory(account, directory):
                             store_rows(doc, "Call", today(), [dict(id=call_id, campaign_id=external,
                                 number=call.get("phone_number"), date=call.get("date_time"),
                                 event=call.get("call_outcome"), call_record_url=None if call.get("recording_expired")
-                                else call.get("call_record_url"))])
+                                else call.get("call_record_url"))], raw_payload=call)
                     frappe.db.commit()
             else:
                 external = row["id"] if kind == "Channel" else row["number"]
                 upsert("Bevatel " + kind, scoped_key(doc, kind, external), dict(
-                    company=doc.company, provider_id=str(external), display_name=row.get("name")))
+                    company=doc.company, provider_id=str(external), display_name=row.get("name"),
+                    provider_json=json.dumps(row, ensure_ascii=False)))
         frappe.db.commit()

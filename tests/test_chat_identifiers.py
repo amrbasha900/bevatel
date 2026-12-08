@@ -48,4 +48,4 @@ class ChatIdentifiers(TestCase):
                 self.assertEqual((record["id"], record["content"]), ("m", "hello\nworld"))
                 self.assertEqual((record["sender_name"], record["sender_type"]), ("Test Agent", "agent"))
                 self.assertEqual(record["created_at"], payload["data"]["timestamp"])
-                self.assertEqual(save.call_args.kwargs, dict(conversation="c", phone="test-phone", contact_id="person"))
+                self.assertEqual(save.call_args.kwargs, dict(conversation="c", phone="test-phone", contact_id="person", raw_payload=payload))

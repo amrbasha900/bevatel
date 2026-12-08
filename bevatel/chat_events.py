@@ -47,7 +47,8 @@ def receive(workspace: str | None = None):
               "created_at": event_time(chat.get("created_at"))}
     contact = (chat.get("meta") or {}).get("sender") or body.get("contact") or {}
     phone = contact.get("phone_number") or contact.get("phone")
-    store_rows(account, "Conversation", today(), [parent], phone=phone, contact_id=contact.get("id"))
+    parent["contact"] = contact
+    store_rows(account, "Conversation", today(), [parent], phone=phone, contact_id=contact.get("id"), raw_payload=envelope)
     if is_message:
         body = message_body
         sender = body.get("sender") or body.get("action_user") or {}
@@ -56,7 +57,7 @@ def receive(workspace: str | None = None):
                        sender_type=body.get("sender_type") or sender.get("type"),
                        sender_name=sender.get("name") or sender.get("username"), channel=channel)
         store_rows(account, "Message", today(), [message], conversation=str(chat["id"]),
-                   phone=phone, contact_id=contact.get("id"))
+                   phone=phone, contact_id=contact.get("id"), raw_payload=envelope)
     return {"received": True}
 
 def parse_chat_event(envelope):

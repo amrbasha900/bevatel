@@ -39,6 +39,14 @@
    "fieldtype": "Link",
    "read_only": 1,
    "options": "Contact"
+  },
+  {
+   "fieldname": "provider_json",
+   "label": "Bevatel JSON",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "permlevel": 1
   }
  ],
  "field_order": [
@@ -46,7 +54,8 @@
   "provider_id",
   "display_name",
   "phone",
-  "contact"
+  "contact",
+  "provider_json"
  ],
  "permissions": [
   {
@@ -63,7 +72,13 @@
    "role": "Sales User",
    "read": 1,
    "report": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1
   }
  ],
- "search_fields": "company,provider_id"
+ "search_fields": "company,provider_id",
+ "modified": "2026-12-08 22:30:00.000000"
 }

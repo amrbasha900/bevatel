@@ -93,6 +93,14 @@
    "fieldtype": "Link",
    "read_only": 1,
    "options": "Bevatel Campaign"
+  },
+  {
+   "fieldname": "provider_json",
+   "label": "Bevatel JSON",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "permlevel": 1
   }
  ],
  "field_order": [
@@ -108,7 +116,8 @@
   "status",
   "lead",
   "opportunity",
-  "campaign"
+  "campaign",
+  "provider_json"
  ],
  "permissions": [
   {
@@ -132,5 +141,6 @@
    "read": 1
   }
  ],
- "search_fields": "company,provider_id"
+ "search_fields": "company,provider_id",
+ "modified": "2026-12-08 22:30:00.000000"
 }

@@ -1,5 +1,8 @@
 """Import one explicit provider page. The user can re-read any page safely."""
 import hashlib
+import json
+
+from bevatel.message_data import message_fields
 from datetime import timedelta
 
 import frappe
@@ -34,6 +37,12 @@ def import_page(account: str, kind: str, start: str, end: str, page: int = 1):
         frappe.throw(frappe._("Select a period of up to 31 days."))
     rows = report_rows(doc, kind, first, last, page)
     store_rows(doc, kind, first, rows)
+    if kind == "Conversation":
+        from bevatel.tasks import fetch_history
+        for row in rows:
+            external = row.get("id") or row.get("_id") or row.get("conversationId")
+            frappe.enqueue(fetch_history, queue="long", enqueue_after_commit=True, account=account,
+                           conversation=str(external))
     return len(rows)
 
 
@@ -82,7 +91,7 @@ def has_next(body, page, rows):
     return len(rows) == 50
 
 
-def store_rows(doc, kind, first, rows, conversation=None, phone=None, contact_id=None):
+def store_rows(doc, kind, first, rows, conversation=None, phone=None, contact_id=None, raw_payload=None):
     account = doc.name
     frappe.db.get_value("Bevatel Account", account, "name", for_update=True)
     lead_index = {}
@@ -91,7 +100,8 @@ def store_rows(doc, kind, first, rows, conversation=None, phone=None, contact_id
         if not isinstance(external, (str, int)) or not str(external).strip():
             frappe.throw(frappe._("A row has no stable provider ID. This page was not imported."))
         key = hashlib.sha256(f"{account}/{doc.workspace_id}/{kind}/{external}".encode()).hexdigest()
-        values = dict(provider_time=row.get("date") or row.get("created_at") or row.get("createdAt"),
+        values = dict(provider_json=json.dumps(raw_payload if raw_payload is not None else row, ensure_ascii=False),
+                      provider_time=row.get("timestamp") or row.get("date") or row.get("created_at") or row.get("createdAt"),
                       status=row.get("event") or row.get("status"), agent=row.get("agent_number") or row.get("agent"),
                       phone=row.get("number") or phone, talk_time=row.get("talk_time"),
                       conversation_id=conversation, sender_type=row.get("sender_type"),
@@ -100,6 +110,8 @@ def store_rows(doc, kind, first, rows, conversation=None, phone=None, contact_id
             values.update(channel=row.get("channel_name") or row.get("channel") or row.get("channelId"),
                           contact_id=contact_id or row.get("contactId"),
                           sender_name=row.get("sender_name") or row.get("senderName"))
+        if kind == "Message":
+            values.update(message_fields(row))
         if kind == "Call" and recording_url(row.get("call_record_url")):
             values["recording_url"] = row["call_record_url"]
         if kind == "Message" and conversation:
@@ -123,4 +135,17 @@ def store_rows(doc, kind, first, rows, conversation=None, phone=None, contact_id
         if values.get("recording_url") and not frappe.db.get_value("Bevatel Activity", key, "recording_file"):
             from bevatel.audio_files import queue_recording
             queue_recording(key)
+    if kind == "Message" and conversation and rows:
+        from bevatel.crm import scoped_key
+        frappe.get_doc("Bevatel Conversation", scoped_key(doc, "Conversation", conversation)).notify_update()
     return len(rows)
+
+
+def save_history_page(account, conversation, page, body):
+    from bevatel.crm import scoped_key
+    key = scoped_key(account, "Conversation", conversation)
+    previous = frappe.db.get_value("Bevatel Conversation", key, "messages_json", for_update=True)
+    pages = json.loads(previous) if previous and page != 1 else {}
+    pages[str(page)] = body
+    frappe.db.set_value("Bevatel Conversation", key, "messages_json",
+                        json.dumps(pages, ensure_ascii=False), update_modified=False)
