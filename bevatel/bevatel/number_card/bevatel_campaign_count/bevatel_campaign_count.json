@@ -1,0 +1,12 @@
+{
+ "doctype": "Number Card",
+ "name": "Bevatel Campaign Count",
+ "label": "Bevatel Campaign Count",
+ "module": "Bevatel",
+ "is_standard": 1,
+ "type": "Document Type",
+ "document_type": "Bevatel Campaign",
+ "function": "Count",
+ "filters_json": "[]",
+ "is_public": 1
+}

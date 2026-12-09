@@ -1,0 +1,108 @@
+Bevatel,بفيتال
+Bevatel Account,حساب بفيتال
+Company Connections,ربط الشركات
+Bevatel Credentials,بيانات اعتماد بفيتال
+Bevatel Workspace ID,معرّف مساحة عمل بفيتال
+Bevatel API Token,رمز الوصول إلى بفيتال
+Enter the workspace UUID assigned to this company in Bevatel.,أدخل معرّف مساحة العمل المخصصة لهذه الشركة في بفيتال بصيغة UUID.
+Paste the API token from the Bevatel client console without the Bearer prefix.,الصق رمز الوصول من لوحة حساب بفيتال دون كلمة Bearer.
+Enter a valid Bevatel Workspace ID (UUID).,أدخل معرّف مساحة عمل بفيتال بصيغة UUID صحيحة.
+Enter the Bevatel API token for this company.,أدخل رمز الوصول إلى بفيتال الخاص بهذه الشركة.
+Enter the token without spaces or the Bearer prefix.,أدخل الرمز دون مسافات أو كلمة Bearer.
+Enable this connection before testing it.,فعّل الربط قبل اختباره.
+Could not reach the Bevatel API. Try again.,تعذّر الاتصال بمنصة بفيتال. حاول مرة أخرى.
+Bevatel rejected the API token.,رفضت بفيتال رمز الوصول.
+Check access to this workspace and the businesschat.reports.conversations scope.,تحقّق من صلاحية الوصول إلى مساحة العمل وصلاحية businesschat.reports.conversations.
+Bevatel rate limit reached. Try again later.,تم بلوغ حد طلبات بفيتال. حاول لاحقًا.
+Bevatel returned HTTP {0}.,ردّت بفيتال برمز HTTP {0}.
+Bevatel returned an unexpected response.,وصل رد غير متوقع من بفيتال.
+Connection verified. Conversation reports are accessible for this workspace.,تم التحقق من الربط وإمكانية قراءة تقارير المحادثات لهذه المساحة.
+Test Connection,اختبار الاتصال
+Save your changes before testing the connection.,احفظ التغييرات قبل اختبار الاتصال.
+Testing the Bevatel connection…,جارٍ اختبار الاتصال ببفيتال…
+Bevatel request ID {0}.,معرّف الطلب لدى بفيتال {0}.
+The report returned HTTP 404. Could not reach the channels endpoint to compare.,رجع تقرير المحادثات برمز HTTP 404 وتعذّر الاتصال بمسار القنوات للمقارنة.
+The report returned HTTP 404 and channels returned HTTP {0}.,رجع تقرير المحادثات برمز HTTP 404 ورجعت قائمة القنوات برمز HTTP {0}.
+Channel access verified. The conversation report returned HTTP 404. Ask Bevatel to confirm the report URL and its availability for this workspace.,نجحت قراءة القنوات. رجع تقرير المحادثات برمز HTTP 404. اطلب من بفيتال تأكيد رابط التقرير وإتاحته لمساحة العمل هذه.
+The report returned HTTP 404. Channels returned HTTP 200 with an unexpected response.,رجع تقرير المحادثات برمز HTTP 404 ورجعت القنوات برمز HTTP 200 بصيغة غير متوقعة.
+Automatically Import Calls,استيراد المكالمات تلقائياً
+Automatically Import Chat History,استيراد سجل المحادثات تلقائياً
+Import Calls Starting On,بدء استيراد المكالمات من تاريخ
+Sync Now,مزامنة الآن
+Sync queued,تمت جدولة المزامنة
+Save this account before syncing.,احفظ الحساب قبل المزامنة.
+Import Activity Page,استيراد صفحة أنشطة
+Save this account before importing.,احفظ الحساب قبل الاستيراد.
+Activity Type,نوع النشاط
+From Date,من تاريخ
+To Date,إلى تاريخ
+Page,الصفحة
+Processed {0} rows.,تمت معالجة {0} سجل.
+Bevatel Activity Summary,ملخص أنشطة بفيتال
+Bevatel Activity,نشاط بفيتال
+Message Text,نص الرسالة
+Provider Agent,موظف بفيتال
+Provider Status,الحالة في بفيتال
+Listen to Recording,استمع إلى التسجيل
+Call Recording,تسجيل المكالمة
+Recording Webhook Secret,سر استقبال تسجيلات المكالمات
+Call Recording URL,رابط تسجيل المكالمة
+Conversation Messages,رسائل المحادثة
+Save Recording Attachment,حفظ مرفق التسجيل
+Recording download queued,تمت جدولة تنزيل التسجيل
+Recording Attachment,مرفق تسجيل المكالمة
+No messages imported yet.,لم تُستورد رسائل لهذه المحادثة بعد.
+Fetch Conversation Messages,جلب رسائل المحادثة من بفيتال
+No recording link received for this call.,لم يصل رابط تسجيل من بفيتال لهذه المكالمة.
+Bevatel Call,مكالمة بفيتال
+Bevatel Conversation,محادثة بفيتال
+Bevatel Message,رسالة بفيتال
+Bevatel Campaign,حملة بفيتال
+Bevatel Contact,جهة اتصال بفيتال
+Bevatel Channel,قناة بفيتال
+Bevatel Queue,طابور بفيتال
+Bevatel Agent,موظف بفيتال
+Bevatel API Reports,تقارير منصة بفيتال
+Bevatel Outbound Calls,المكالمات الصادرة
+Bevatel Answered Calls,المكالمات التي تم الرد عليها
+Bevatel Unanswered Calls,المكالمات غير المردود عليها
+Bevatel Call Count,عدد المكالمات
+Bevatel Message Count,عدد الرسائل
+Bevatel Conversation Count,عدد المحادثات
+Bevatel Campaign Count,عدد الحملات
+Bevatel Daily Calls,المكالمات اليومية
+Bevatel Daily Conversations,المحادثات اليومية
+Import from Bevatel,استيراد من بفيتال
+Bevatel CRM Dashboard,لوحة مؤشرات بفيتال
+Assign Campaign,ربط بحملة
+Call Center Reports,تقارير مركز المكالمات
+Business Chat Reports,تقارير المحادثات
+Bevatel Customer Satisfaction,رضا العملاء
+Bevatel Resolution Time,زمن حل المحادثات
+Bevatel Response Time,زمن الرد
+Bevatel Today Call Summary,ملخص مكالمات اليوم
+Bevatel Call Distribution,توزيع المكالمات
+Bevatel Conversation Overview,نظرة عامة على المحادثات
+Bevatel User Performance,أداء المستخدمين
+Bevatel Contact Overview,نظرة عامة على جهات الاتصال
+Bevatel Chat Campaigns,حملات المحادثات
+Bevatel Message List,قائمة رسائل بفيتال
+Bevatel Agent Availability,توافر موظفي مركز المكالمات
+Bevatel Call Search,البحث في المكالمات
+
+Create Leads from Conversations,إنشاء عميل محتمل من المحادثات
+Create Leads from Calls,إنشاء عميل محتمل من المكالمات
+Bevatel JSON,بيانات بفيتال الأصلية
+Message History JSON,رد بفيتال عند جلب الرسائل
+Saving recording on the server…,جارٍ حفظ التسجيل على السيرفر…
+Recording saved as a private attachment,تم حفظ التسجيل كمرفق خاص
+Download Saved Recording,تنزيل التسجيل المحفوظ
+Save Recording via Browser,حفظ التسجيل من المتصفح
+Downloading recording in your browser…,جارٍ تنزيل التسجيل من المتصفح…
+"Open the recording, save the audio on your device, then select that file for this call.",افتح التسجيل واحفظ الصوت على جهازك ثم اختر الملف لإرفاقه بهذه المكالمة.
+Open recording,فتح التسجيل
+Select an audio file.,اختر ملف الصوت.
+Recording upload failed.,تعذر رفع التسجيل.
+Select a supported audio recording.,اختر ملف تسجيل بصيغة صوت مدعومة.
+Recording exceeds the site file size limit.,حجم التسجيل يتجاوز الحد المسموح به على الموقع.
+Select a call with a recording link.,اختر مكالمة لها رابط تسجيل.

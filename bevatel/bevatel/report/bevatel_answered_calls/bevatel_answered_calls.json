@@ -1,0 +1,17 @@
+{
+ "doctype": "Report",
+ "name": "Bevatel Answered Calls",
+ "report_name": "Bevatel Answered Calls",
+ "ref_doctype": "Bevatel Call",
+ "module": "Bevatel",
+ "is_standard": "Yes",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Sales Manager"
+  }
+ ]
+}

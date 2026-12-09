@@ -1,0 +1,86 @@
+{
+ "doctype": "DocType",
+ "name": "Bevatel Campaign",
+ "module": "Bevatel",
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "read_only": 0,
+   "options": "Company",
+   "in_list_view": 1,
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "provider_id",
+   "label": "Provider Id",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "campaign_name",
+   "label": "Campaign Name",
+   "fieldtype": "Data",
+   "read_only": 0,
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "service",
+   "label": "Service",
+   "fieldtype": "Select",
+   "read_only": 0,
+   "reqd": 1,
+   "set_only_once": 1,
+   "options": "Business Chat\nCall Center"
+  },
+  {
+   "fieldname": "provider_json",
+   "label": "Bevatel JSON",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "permlevel": 1
+  }
+ ],
+ "field_order": [
+  "company",
+  "provider_id",
+  "campaign_name",
+  "service",
+  "provider_json"
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1
+  }
+ ],
+ "search_fields": "company,provider_id",
+ "title_field": "campaign_name",
+ "show_title_field_in_link": 1,
+ "modified": "2026-12-08 22:30:00.000000"
+}

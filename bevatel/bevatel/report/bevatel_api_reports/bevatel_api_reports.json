@@ -1,0 +1,14 @@
+{
+ "doctype": "Report",
+ "name": "Bevatel API Reports",
+ "report_name": "Bevatel API Reports",
+ "ref_doctype": "Bevatel Call",
+ "module": "Bevatel",
+ "is_standard": "Yes",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ]
+}

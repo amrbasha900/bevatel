@@ -1,0 +1,160 @@
+{
+ "doctype": "DocType",
+ "name": "Bevatel Conversation",
+ "module": "Bevatel",
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Company",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "provider_id",
+   "label": "Provider Id",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "activity",
+   "label": "Activity",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Bevatel Activity"
+  },
+  {
+   "fieldname": "phone",
+   "label": "Phone",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "agent",
+   "label": "Agent",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "channel",
+   "label": "Channel",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider_time",
+   "label": "Provider Time",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "activity_date",
+   "label": "Activity Date",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "lead",
+   "label": "Lead",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Lead"
+  },
+  {
+   "fieldname": "opportunity",
+   "label": "Opportunity",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Opportunity"
+  },
+  {
+   "fieldname": "campaign",
+   "label": "Campaign",
+   "fieldtype": "Link",
+   "read_only": 1,
+   "options": "Bevatel Campaign"
+  },
+  {
+   "fieldname": "provider_json",
+   "label": "Bevatel JSON",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "messages_html",
+   "label": "Conversation Messages",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "messages_json",
+   "label": "Message History JSON",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "contact",
+   "label": "Contact",
+   "fieldtype": "Link",
+   "options": "Contact",
+   "read_only": 1
+  }
+ ],
+ "field_order": [
+  "company",
+  "provider_id",
+  "activity",
+  "phone",
+  "agent",
+  "channel",
+  "provider_time",
+  "activity_date",
+  "status",
+  "lead",
+  "opportunity",
+  "campaign",
+  "messages_html",
+  "provider_json",
+  "messages_json",
+  "contact"
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1
+  }
+ ],
+ "search_fields": "company,provider_id",
+ "modified": "2026-12-08 22:30:00.000000"
+}
