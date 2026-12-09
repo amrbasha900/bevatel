@@ -43,6 +43,9 @@ bevatel.activity_actions = function (frm, source) {
         let url;
         try { url = new URL(source.recording_file || source.recording_url, window.location.origin); } catch { return; }
         if ((url.origin !== location.origin && url.protocol !== "https:") || url.username || url.password) return;
+        if (!source.recording_file && frappe.user_roles.includes("System Manager")) {
+            frm.add_custom_button(__("Save Recording via Browser"), () => browser_recording(frm, source, url));
+        }
         frm.add_custom_button(__("Listen to Recording"), () => {
             const dialog = new frappe.ui.Dialog({
                 title: __("Call Recording"),
@@ -57,6 +60,66 @@ bevatel.activity_actions = function (frm, source) {
             dialog.show();
         });
 };
+
+async function browser_recording(frm, source, url) {
+    let file;
+    frappe.dom.freeze(__("Downloading recording in your browser…"));
+    try {
+        const response = await fetch(url.href, {credentials: "omit", referrerPolicy: "no-referrer"});
+        if (response.status !== 200) throw new Error("download");
+        file = await response.blob();
+        if (!file.size || file.type.includes("text/html")) throw new Error("audio");
+    } catch {
+        file = null;
+    } finally {
+        frappe.dom.unfreeze();
+    }
+    if (file) return upload_browser_recording(frm, source.name, file);
+
+    const dialog = new frappe.ui.Dialog({
+        title: __("Save Recording via Browser"),
+        fields: [{fieldtype: "HTML", fieldname: "picker"}]
+    });
+    const wrapper = dialog.fields_dict.picker.$wrapper;
+    $("<p>").text(__("Open the recording, save the audio on your device, then select that file for this call."))
+        .appendTo(wrapper);
+    $("<a>").attr({href: url.href, target: "_blank", rel: "noopener noreferrer"})
+        .text(__("Open recording")).appendTo(wrapper);
+    $("<input>").attr({type: "file", accept: "audio/*,.wav,.mp3,.m4a,.ogg,.flac",
+        "aria-label": __("Select an audio file.")}).addClass("form-control mt-3").appendTo(wrapper)
+        .on("change", async function () {
+            const selected = this.files[0];
+            if (selected && await upload_browser_recording(frm, source.name, selected)) dialog.hide();
+            this.value = "";
+        });
+    dialog.show();
+}
+
+async function upload_browser_recording(frm, activity, file) {
+    const data = new FormData();
+    data.append("activity", activity);
+    data.append("file", file, "recording");
+    frappe.dom.freeze(__("Saving recording on the server…"));
+    try {
+        const response = await fetch("/api/method/bevatel.audio_files.upload_recording", {
+            method: "POST", headers: {"X-Frappe-CSRF-Token": frappe.csrf_token}, body: data
+        });
+        if (response.status === 413) throw new Error(__("Recording exceeds the site file size limit."));
+        const body = await response.json();
+        if (!response.ok || !body.message) {
+            const messages = JSON.parse(body._server_messages || "[]");
+            throw new Error(messages.length ? JSON.parse(messages[0]).message : __("Recording upload failed."));
+        }
+        frappe.show_alert(__("Recording saved as a private attachment"));
+        await frm.reload_doc();
+        return true;
+    } catch (error) {
+        frappe.msgprint(frappe.utils.escape_html(error.message || __("Recording upload failed.")));
+        return false;
+    } finally {
+        frappe.dom.unfreeze();
+    }
+}
 
 function show_messages(frm) {
     const dialog = new frappe.ui.Dialog({

@@ -155,6 +155,10 @@ def download_and_attach(activity, url, retry_timeout=True):
         if not retry_timeout:
             raise
         ext, content = fetch_audio(url, limit, connect_timeout=20, read_timeout=90)
+    return attach_recording(activity, url, ext, content)
+
+
+def attach_recording(activity, url, ext, content):
     current = frappe.db.get_value("Bevatel Activity", activity, ["recording_file", "recording_url"],
                                   as_dict=True, for_update=True)
     if not current or current.recording_url != url:
@@ -165,6 +169,32 @@ def download_and_attach(activity, url, retry_timeout=True):
                      activity, is_private=1, df="recording_file")
     frappe.db.set_value("Bevatel Activity", activity, "recording_file", file.file_url)
     return file.file_url
+
+
+@frappe.whitelist(methods=["POST"])
+def upload_recording(activity: str):
+    frappe.only_for("System Manager")
+    doc = frappe.get_doc("Bevatel Activity", activity)
+    doc.check_permission("write")
+    if doc.kind != "Call" or not doc.recording_url:
+        frappe.throw(frappe._("Select a call with a recording link."))
+    if doc.recording_file:
+        return doc.recording_file
+    upload = frappe.request.files.get("file")
+    if upload is None:
+        frappe.throw(frappe._("Select an audio file."))
+    limit = get_max_file_size()
+    content = upload.stream.read(limit + 1)
+    if len(content) > limit:
+        frappe.throw(frappe._("Recording exceeds the site file size limit."))
+    try:
+        ext = audio_format(content)
+    except RecordingDownloadError:
+        frappe.throw(frappe._("Select a supported audio recording."))
+    result = attach_recording(activity, doc.recording_url, ext, content)
+    if not result:
+        frappe.throw(frappe._("The recording link changed or is unavailable. Reload the call and retry."))
+    return result
 
 
 @frappe.whitelist(methods=["POST"])

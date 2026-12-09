@@ -71,3 +71,30 @@ class RecordingTests(unittest.TestCase):
             doc.recording_file = save.return_value.file_url
             self.assertEqual(audio.archive("key"), doc.recording_file)
             self.assertEqual(save.call_count, 1)
+
+    def test_browser_upload(self):
+        with patch.object(audio, "frappe") as framework, patch.object(audio, "get_max_file_size", return_value=512), \
+                patch.object(audio, "attach_recording", return_value="/private/files/test.wav") as attach:
+            doc = framework.get_doc.return_value
+            doc.kind, doc.recording_url, doc.recording_file = "Call", "https://example.test/audio", None
+            upload = framework.request.files.get.return_value
+            upload.stream = io.BytesIO(WAVE)
+            self.assertEqual(audio.upload_recording("call"), "/private/files/test.wav")
+            framework.only_for.assert_called_once_with("System Manager")
+            doc.check_permission.assert_called_once_with("write")
+            attach.assert_called_once_with("call", doc.recording_url, "wav", WAVE)
+            doc.recording_file = "/private/files/test.wav"
+            self.assertEqual(audio.upload_recording("call"), doc.recording_file)
+            self.assertEqual(attach.call_count, 1)
+
+    def test_browser_upload_rejects_invalid_files(self):
+        with patch.object(audio, "frappe") as framework, patch.object(audio, "get_max_file_size", return_value=512), \
+                patch.object(audio, "attach_recording") as attach:
+            doc = framework.get_doc.return_value
+            doc.kind, doc.recording_url, doc.recording_file = "Call", "https://example.test/audio", None
+            framework.throw.side_effect = ValueError
+            for data in (b"<html>", WAVE * 40):
+                framework.request.files.get.return_value.stream = io.BytesIO(data)
+                with self.assertRaises(ValueError):
+                    audio.upload_recording("call")
+            attach.assert_not_called()

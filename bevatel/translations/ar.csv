@@ -97,3 +97,12 @@ Message History JSON,رد بفيتال عند جلب الرسائل
 Saving recording on the server…,جارٍ حفظ التسجيل على السيرفر…
 Recording saved as a private attachment,تم حفظ التسجيل كمرفق خاص
 Download Saved Recording,تنزيل التسجيل المحفوظ
+Save Recording via Browser,حفظ التسجيل من المتصفح
+Downloading recording in your browser…,جارٍ تنزيل التسجيل من المتصفح…
+"Open the recording, save the audio on your device, then select that file for this call.",افتح التسجيل واحفظ الصوت على جهازك ثم اختر الملف لإرفاقه بهذه المكالمة.
+Open recording,فتح التسجيل
+Select an audio file.,اختر ملف الصوت.
+Recording upload failed.,تعذر رفع التسجيل.
+Select a supported audio recording.,اختر ملف تسجيل بصيغة صوت مدعومة.
+Recording exceeds the site file size limit.,حجم التسجيل يتجاوز الحد المسموح به على الموقع.
+Select a call with a recording link.,اختر مكالمة لها رابط تسجيل.
