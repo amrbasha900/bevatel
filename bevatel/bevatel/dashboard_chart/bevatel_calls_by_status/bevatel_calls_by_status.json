@@ -1,0 +1,16 @@
+{
+ "doctype": "Dashboard Chart",
+ "name": "Bevatel Calls by Status",
+ "chart_name": "Bevatel Calls by Status",
+ "module": "Bevatel",
+ "is_standard": 1,
+ "is_public": 1,
+ "chart_type": "Group By",
+ "document_type": "Bevatel Call",
+ "group_by_type": "Count",
+ "group_by_based_on": "status",
+ "number_of_groups": 0,
+ "type": "Donut",
+ "filters_json": "[]",
+ "modified": "2026-12-15 00:00:00.000000"
+}

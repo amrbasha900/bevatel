@@ -1,0 +1,15 @@
+{
+ "doctype": "Number Card",
+ "name": "Bevatel Answered Call Count",
+ "label": "Answered Calls",
+ "module": "Bevatel",
+ "is_standard": 1,
+ "type": "Document Type",
+ "document_type": "Bevatel Call",
+ "function": "Count",
+ "filters_json": "[[\"Bevatel Call\", \"status\", \"in\", [\"COMPLETEAGENT\", \"COMPLETECALLER\"], false]]",
+ "is_public": 1,
+ "show_percentage_stats": 1,
+ "stats_time_interval": "Monthly",
+ "modified": "2026-12-15 00:00:00.000000"
+}

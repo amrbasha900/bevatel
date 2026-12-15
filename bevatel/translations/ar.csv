@@ -106,3 +106,15 @@ Recording upload failed.,تعذر رفع التسجيل.
 Select a supported audio recording.,اختر ملف تسجيل بصيغة صوت مدعومة.
 Recording exceeds the site file size limit.,حجم التسجيل يتجاوز الحد المسموح به على الموقع.
 Select a call with a recording link.,اختر مكالمة لها رابط تسجيل.
+Total Calls,إجمالي المكالمات
+Answered Calls,المكالمات المُجابة
+Missed Calls,المكالمات الفائتة
+Total Conversations,إجمالي المحادثات
+Open Conversations,المحادثات المفتوحة
+Resolved Conversations,المحادثات المحلولة
+Daily Calls,المكالمات اليومية
+Calls by Status,المكالمات حسب الحالة
+Latest Calls,أحدث المكالمات
+Latest Conversations,أحدث المحادثات
+Statistics,الإحصائيات
+Latest Synced Records,أحدث السجلات المسحوبة

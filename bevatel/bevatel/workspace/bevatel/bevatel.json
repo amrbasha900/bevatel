@@ -1,5 +1,5 @@
 {
- "content": "[{\"id\": \"bev0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Call Count\", \"col\": 3}}, {\"id\": \"bev1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Conversation Count\", \"col\": 3}}, {\"id\": \"bev2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Message Count\", \"col\": 3}}, {\"id\": \"bev3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Campaign Count\", \"col\": 3}}, {\"id\": \"bev4\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Bevatel Daily Calls\", \"col\": 6}}, {\"id\": \"bev5\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Bevatel Daily Conversations\", \"col\": 6}}, {\"id\": \"section6\", \"type\": \"header\", \"data\": {\"text\": \"<b>CRM Records</b>\", \"col\": 12}}, {\"id\": \"bev6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Call\", \"col\": 4}}, {\"id\": \"bev7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Conversation\", \"col\": 4}}, {\"id\": \"bev8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Message\", \"col\": 4}}, {\"id\": \"bev9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Campaign\", \"col\": 4}}, {\"id\": \"bev10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Contact\", \"col\": 4}}, {\"id\": \"bev11\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Channel\", \"col\": 4}}, {\"id\": \"bev12\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Agent\", \"col\": 4}}, {\"id\": \"bev13\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Queue\", \"col\": 4}}, {\"id\": \"section15\", \"type\": \"header\", \"data\": {\"text\": \"<b>Reports</b>\", \"col\": 12}}, {\"id\": \"bev14\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Outbound Calls\", \"col\": 4}}, {\"id\": \"bev15\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Unanswered Calls\", \"col\": 4}}, {\"id\": \"bev16\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Answered Calls\", \"col\": 4}}, {\"id\": \"bev17\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel API Reports\", \"col\": 4}}, {\"id\": \"bev18\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Activity Summary\", \"col\": 4}}, {\"id\": \"bev19\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Account\", \"col\": 4}}, {\"id\": \"reports0\", \"type\": \"card\", \"data\": {\"card_name\": \"Business Chat Reports\", \"col\": 6}}, {\"id\": \"reports1\", \"type\": \"card\", \"data\": {\"card_name\": \"Call Center Reports\", \"col\": 6}}]",
+ "content": "[{\"id\": \"hdr_stats\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Statistics</b></span>\", \"col\": 12}}, {\"id\": \"card0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Call Count\", \"col\": 4}}, {\"id\": \"card1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Answered Call Count\", \"col\": 4}}, {\"id\": \"card2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Missed Call Count\", \"col\": 4}}, {\"id\": \"card3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Conversation Count\", \"col\": 4}}, {\"id\": \"card4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Open Conversation Count\", \"col\": 4}}, {\"id\": \"card5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Bevatel Resolved Conversation Count\", \"col\": 4}}, {\"id\": \"chart0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Bevatel Daily Calls\", \"col\": 6}}, {\"id\": \"chart1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Bevatel Calls by Status\", \"col\": 6}}, {\"id\": \"hdr_latest\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Latest Synced Records</b></span>\", \"col\": 12}}, {\"id\": \"ql0\", \"type\": \"quick_list\", \"data\": {\"quick_list_name\": \"Latest Calls\", \"col\": 6}}, {\"id\": \"ql1\", \"type\": \"quick_list\", \"data\": {\"quick_list_name\": \"Latest Conversations\", \"col\": 6}}, {\"id\": \"spacer_records\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"section6\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>CRM Records</b></span>\", \"col\": 12}}, {\"id\": \"bev6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Call\", \"col\": 4}}, {\"id\": \"bev7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Conversation\", \"col\": 4}}, {\"id\": \"bev8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Message\", \"col\": 4}}, {\"id\": \"bev9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Campaign\", \"col\": 4}}, {\"id\": \"bev10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Contact\", \"col\": 4}}, {\"id\": \"bev11\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Channel\", \"col\": 4}}, {\"id\": \"bev12\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Agent\", \"col\": 4}}, {\"id\": \"bev13\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Queue\", \"col\": 4}}, {\"id\": \"section15\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Reports</b></span>\", \"col\": 12}}, {\"id\": \"bev14\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Outbound Calls\", \"col\": 4}}, {\"id\": \"bev15\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Unanswered Calls\", \"col\": 4}}, {\"id\": \"bev16\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Answered Calls\", \"col\": 4}}, {\"id\": \"bev17\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel API Reports\", \"col\": 4}}, {\"id\": \"bev18\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Activity Summary\", \"col\": 4}}, {\"id\": \"bev19\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bevatel Account\", \"col\": 4}}, {\"id\": \"reports0\", \"type\": \"card\", \"data\": {\"card_name\": \"Business Chat Reports\", \"col\": 6}}, {\"id\": \"reports1\", \"type\": \"card\", \"data\": {\"card_name\": \"Call Center Reports\", \"col\": 6}}]",
  "creation": "2026-12-06 00:00:00.000000",
  "doctype": "Workspace",
  "icon": "setting-gear",
@@ -88,7 +88,7 @@
    "label": "Bevatel Today Call Summary"
   }
  ],
- "modified": "2026-12-08 00:00:00.000000",
+ "modified": "2026-12-15 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Bevatel",
  "name": "Bevatel",
@@ -195,29 +195,49 @@
  "number_cards": [
   {
    "number_card_name": "Bevatel Call Count",
-   "label": "Bevatel Call Count"
+   "label": "Total Calls"
+  },
+  {
+   "number_card_name": "Bevatel Answered Call Count",
+   "label": "Answered Calls"
+  },
+  {
+   "number_card_name": "Bevatel Missed Call Count",
+   "label": "Missed Calls"
   },
   {
    "number_card_name": "Bevatel Conversation Count",
-   "label": "Bevatel Conversation Count"
+   "label": "Total Conversations"
   },
   {
-   "number_card_name": "Bevatel Message Count",
-   "label": "Bevatel Message Count"
+   "number_card_name": "Bevatel Open Conversation Count",
+   "label": "Open Conversations"
   },
   {
-   "number_card_name": "Bevatel Campaign Count",
-   "label": "Bevatel Campaign Count"
+   "number_card_name": "Bevatel Resolved Conversation Count",
+   "label": "Resolved Conversations"
   }
  ],
  "charts": [
   {
    "chart_name": "Bevatel Daily Calls",
-   "label": "Bevatel Daily Calls"
+   "label": "Daily Calls"
   },
   {
-   "chart_name": "Bevatel Daily Conversations",
-   "label": "Bevatel Daily Conversations"
+   "chart_name": "Bevatel Calls by Status",
+   "label": "Calls by Status"
+  }
+ ],
+ "quick_lists": [
+  {
+   "document_type": "Bevatel Call",
+   "label": "Latest Calls",
+   "quick_list_filter": "[]"
+  },
+  {
+   "document_type": "Bevatel Conversation",
+   "label": "Latest Conversations",
+   "quick_list_filter": "[]"
   }
  ]
 }
