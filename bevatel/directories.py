@@ -3,7 +3,7 @@ from urllib.parse import quote
 
 import frappe
 from frappe.utils import today
-from bevatel.crm import campaign, scoped_key, sync_contact, upsert
+from bevatel.crm import campaign, lock_account, scoped_key, sync_contact, upsert
 from bevatel.sync import request, rows_from_response, store_rows
 
 
@@ -43,8 +43,8 @@ def load_directory(account, directory):
     pagination = {"Channel":"limit", "Campaign":"per_page", "Contact":"per_page"}.get(kind)
     for rows in pages(doc, path, pagination):
         for row in rows:
+            lock_account(account)
             if kind == "Contact":
-                frappe.db.get_value("Bevatel Account", account, "name", for_update=True)
                 sync_contact(doc, row)
             elif kind == "Campaign":
                 external = row["campaign_id"]

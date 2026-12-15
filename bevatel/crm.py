@@ -44,13 +44,26 @@ def resolve_lead(company, phone, index=None, create=True, source=None, profile=N
     return lead.name
 
 
+def lock_account(account):
+    """Serialize Bevatel writers on the account row and read data committed by the previous holder.
+
+    MariaDB REPEATABLE READ pins a snapshot at the first plain read of a transaction. If that read
+    happened before we waited for the lock, later reads return stale rows and Document.save() fails
+    with TimestampMismatchError (or inserts duplicates). When nothing was written or queued yet,
+    restart the transaction so the snapshot starts after the lock.
+    """
+    if not frappe.db.transaction_writes and not frappe.db.after_commit._functions:
+        frappe.db.rollback()
+    frappe.db.get_value("Bevatel Account", account, "name", for_update=True)
+
+
 def scoped_key(account, kind, external):
     return hashlib.sha256(f"{account.name}/{account.workspace_id}/{kind}/{external}".encode()).hexdigest()
 
 
 def upsert(doctype, key, values):
     values = {k:v for k,v in values.items() if v is not None}
-    if frappe.db.exists(doctype, key):
+    if frappe.db.get_value(doctype, key, "name", for_update=True):
         frappe.db.set_value(doctype, key, values)
     else:
         frappe.get_doc(dict(doctype=doctype, **values)).insert(ignore_permissions=True, set_name=key)
@@ -69,13 +82,16 @@ def campaign(account, external, family, title=None, raw=None):
 def sync_contact(account, row, lead=None):
     key = scoped_key(account, "Contact", row["id"])
     phone = row.get("phone_number") or row.get("phone")
-    mapped = frappe.db.get_value("Bevatel Contact", key, "contact")
+    mapped = frappe.db.get_value("Bevatel Contact", key, "contact", for_update=True)
     if not mapped and lead:
         linked = frappe.get_all("Dynamic Link", filters={"parenttype": "Contact", "link_doctype": "Lead",
                                 "link_name": lead}, pluck="parent", limit_page_length=2)
         if len(linked) == 1:
             mapped = linked[0]
-    contact = frappe.get_doc("Contact", mapped) if mapped else frappe.new_doc("Contact")
+    if mapped and not frappe.db.exists("Contact", mapped):
+        mapped = None
+    # Locking read: always the latest committed version, so save() cannot hit a timestamp mismatch.
+    contact = frappe.get_doc("Contact", mapped, for_update=True) if mapped else frappe.new_doc("Contact")
     contact.first_name = row.get("full_name") or contact.first_name or phone or str(row["id"])
     if phone and not any(r.phone == phone for r in contact.phone_nos):
         contact.append("phone_nos", dict(phone=phone, is_primary_mobile_no=int(not contact.mobile_no)))
@@ -148,7 +164,7 @@ def project(activity, account=None, row=None, lead_index=None):
 
 
 def apply_lead_profile(lead, phone, profile):
-    doc = frappe.get_doc("Lead", lead)
+    doc = frappe.get_doc("Lead", lead, for_update=True)
     changed = False
     for field, key in (("first_name", "full_name"), ("email_id", "email"), ("company_name", "company_name")):
         if profile.get(key) and (not doc.get(field) or (field == "first_name" and phone_suffix(doc.first_name)
@@ -178,7 +194,12 @@ def enrich_contact(account_name, activity):
     else:
         return
     profile = body["data"]
-    frappe.db.get_value("Bevatel Account", account.name, "name", for_update=True)
+    # Nothing was written yet: take the lock on a fresh snapshot and re-read what we use.
+    lock_account(account.name)
+    account = frappe.get_doc("Bevatel Account", account_name)
+    doc = frappe.get_doc("Bevatel Activity", activity)
+    if not account.enabled:
+        return
     phone = profile.get("phone_number") or doc.phone
     lead = frappe.db.get_value("Bevatel Activity", activity, "lead")
     if not lead:

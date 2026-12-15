@@ -92,8 +92,9 @@ def has_next(body, page, rows):
 
 
 def store_rows(doc, kind, first, rows, conversation=None, phone=None, contact_id=None, raw_payload=None):
+    from bevatel.crm import lock_account
     account = doc.name
-    frappe.db.get_value("Bevatel Account", account, "name", for_update=True)
+    lock_account(account)
     lead_index = {}
     for row in rows:
         external = row.get("id", row.get("_id", row.get("conversationId") if kind == "Conversation" else None)) if isinstance(row, dict) else None
